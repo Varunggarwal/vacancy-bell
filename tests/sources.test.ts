@@ -69,9 +69,11 @@ test('UPSC advertisements', () => {
 test('SSC notice board', () => {
   const out = read(src('ssc'), JSON.stringify({ data: [
     { id: 1, headline: 'Uploading of Marks &amp; x', createdAt: '2026-12-23T10:00:00Z', redirectUrl: '' },
-    { id: 2, headline: 'Notice of Combined Graduate Level Examination, 2027', createdAt: '2026-12-23T10:00:00Z' }] }));
+    { id: 2, headline: 'Notice of Combined Graduate Level Examination, 2027', createdAt: '2026-12-23T10:00:00Z' },
+    { id: 3, headline: 'Junior Engineer Examination, 2027 – Notice', createdAt: '2026-12-23T10:00:00Z' },
+    { id: 4, headline: "Important Notice - Grade 'C' Stenographers Limited Departmental Competitive Examination, 2026", createdAt: '2026-12-21T10:00:00Z' }] }));
   assert.equal(out[0].url, 'https://ssc.gov.in/home/notice-board');
-  assert.deepEqual(out.map((o) => o.kind), ['result', 'vacancy']);
+  assert.deepEqual(out.map((o) => o.kind), ['result', 'vacancy', 'vacancy', 'update']);
   assert.throws(() => read(src('ssc'), '<html>'));
 });
 

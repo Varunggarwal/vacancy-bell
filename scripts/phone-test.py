@@ -178,6 +178,11 @@ if tap('^Send a test alert$'):
     time.sleep(3)
     check(any(t == 'Test alert' for t, _ in shown_alerts()), 'A test alert is shown')
     shot('09-test-alert')
+    # Android bundles four or more alerts of one app, so this one is cleared before the real ones come.
+    shell('cmd statusbar expand-notifications')
+    time.sleep(2)
+    tap('^Clear all$', 8) or shell('cmd statusbar collapse')
+    time.sleep(2)
 if tap('^officer, scientist$'):
     time.sleep(2)
     shot('10-keyboard')
@@ -300,19 +305,24 @@ try:
         n = sum(j['sourceId'] == sid for j in state['jobs'])
         say(f"      {sid}: {'could not be read: ' + st['error'] + ' ' + (st.get('detail') or '') if st.get('error') else f'{n} notices'}")
     used = background_check('Closed by Android', closed_by_android, False, [])
+    if used:
+        shell('cmd statusbar expand-notifications')
+        time.sleep(2)
+        shot('12-background-alerts')
+        alert = next((a for a in shown_alerts() if a[0] != 'Test alert'), None)
+        if alert and tap(re.escape(alert[1][:40]), 10):
+            time.sleep(6)
+            shot('13-opened-from-alert')
+            check(bool(wait('Open official notice', 20)), 'Tapping an alert opens that job')
+            check(bool(find('^' + re.escape(alert[1][:30]))), 'It is the job named in the alert')
+            shell('input keyevent KEYCODE_BACK')
+            time.sleep(1)
+            check(bool(wait('Open to apply', 10)), 'Back goes from the job to the list')
+        else:
+            check(False, 'An alert can be tapped')
     background_check('Closed by the user', closed_by_user, True, used)
 except Exception as e:  # noqa: BLE001 - reported as a failed step
     check(False, f'The background test could run ({e!r})')
-shell('cmd statusbar expand-notifications')
-time.sleep(2)
-shot('12-background-alerts')
-opened = [a for a in shown_alerts() if a[0] != 'Test alert']
-if opened and tap('^' + re.escape(opened[0][0]), 10):
-    time.sleep(6)
-    shot('13-opened-from-alert')
-    check(bool(wait('Open official notice', 20)), 'Tapping an alert opens that job')
-else:
-    shell('cmd statusbar collapse')
 launch()
 shell('input keyevent KEYCODE_BACK')
 time.sleep(1)

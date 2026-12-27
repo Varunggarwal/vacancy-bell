@@ -100,7 +100,7 @@ export const SOURCES: Source[] = [
       return unique(data.map((n: any) => {
         const title = text(decode(String(n.headline ?? '')));
         const url = typeof n.redirectUrl === 'string' && /^https:/.test(n.redirectUrl) ? n.redirectUrl : 'https://ssc.gov.in/home/notice-board';
-        const opening = /^(notice of|notice for|notice\s*[-:–])/i.test(title) && !/addend|corrigend/i.test(title);
+        const opening = /^(notice of|notice for|notice\s*[-:–])|[-:–]\s*notice\.?$/i.test(title) && !/addend|corrigend/i.test(title);
         return { key: String(n.id), title, url, kind: opening ? 'vacancy' as const : kindOf(title), posted: findDate(String(n.createdAt ?? '')) };
       }));
     },

@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Vacancy Bell",
+    "slug": "vacancy-bell",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.varunaggarwal.vacancybell",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#D6E5EE",
+        "foregroundImage": "./assets/adaptive.png",
+        "monochromeImage": "./assets/mono.png"
+      },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#5B3A9E"
+        }
+      ],
+      "expo-background-task",
+      "expo-font"
+    ],
+    "backgroundColor": "#D6E5EE"
+  }
+}

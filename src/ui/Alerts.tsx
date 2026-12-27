@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EVERY_HOURS } from '../background';
 import { moment } from '../dates.ts';
 import { sendTest } from '../notify';
-import { SOURCES, type Kind } from '../sources.ts';
+import { BROWSER_ONLY, SOURCES, type Kind } from '../sources.ts';
 import type { Settings, State } from '../store.ts';
 import { Button, Icon, Section } from './parts';
 import { C, F, T } from './theme';
@@ -89,7 +89,8 @@ export function Alerts({ state, blocked, onAlerts, onSettings }: { state: State;
               <Pressable style={{ flex: 1 }} onPress={() => Linking.openURL(x.page)} accessibilityRole="link">
                 <Text style={T.body}>{x.name}</Text>
                 <Text style={T.small}>{x.page.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</Text>
-                {on && st?.error ? <Text style={[T.small, { color: C.red }]}>{st.error}. The next check will try again.{st.detail ? ` Details: ${st.detail}` : ''}</Text> : null}
+                {on && st?.error === BROWSER_ONLY ? <Text style={[T.small, { color: C.ink }]}>{st.error}. Tap here to see its jobs.</Text>
+                  : on && st?.error ? <Text style={[T.small, { color: C.red }]}>{st.error}. The next check will try again.{st.detail ? ` Details: ${st.detail}` : ''}</Text> : null}
               </Pressable>
               <Switch value={on} onValueChange={() => onSettings({ off: flip(settings.off, x.id) })} accessibilityLabel={x.name} trackColor={{ true: C.stamp, false: C.rule }} thumbColor={C.sheet} />
             </View>

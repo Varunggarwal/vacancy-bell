@@ -35,7 +35,7 @@ export function Stamp({ day, big }: { day?: string; big?: boolean }) {
 
 export function JobRow({ job, day, saved, isNew, onPress }: { job: Job; day?: string; saved?: boolean; isNew?: boolean; onPress: () => void }) {
   const last = day ?? job.lastDate;
-  const facts = job.kind !== 'vacancy' ? KIND_LABEL[job.kind] : last ? deadlineText(last) : job.posted ? `Posted ${longDay(job.posted)}` : job.opens ? `Opened ${longDay(job.opens)}` : 'Last date is in the notice';
+  const facts = job.kind !== 'vacancy' ? [KIND_LABEL[job.kind], job.ref].filter(Boolean).join(', ') : last ? deadlineText(last) : job.posted ? `Posted ${longDay(job.posted)}` : job.opens ? `Opened ${longDay(job.opens)}` : 'Last date is in the notice';
   return (
     <Pressable onPress={onPress} accessibilityRole="button" android_ripple={{ color: C.inland }} style={({ pressed }) => [s.row, pressed && { backgroundColor: C.wash }]}>
       {job.kind === 'vacancy' ? <Stamp day={last} /> : <View style={s.gutter}><Icon name={job.kind === 'result' ? 'award' : job.kind === 'exam' ? 'edit-3' : 'info'} color={C.soft} /></View>}

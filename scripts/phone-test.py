@@ -127,11 +127,16 @@ def launch():
 adb('root')
 time.sleep(3)
 adb('wait-for-device')
+# A slow emulator can stall its own home screen and cover the app with a message about it. A stall of this app is
+# still caught, in the log at the end.
+shell('settings put global hide_error_dialogs 1')
 shell('settings put global auto_time_zone 0')
 shell('cmd alarm set-timezone Asia/Kolkata')
 say('Phone: Android ' + shell('getprop ro.build.version.release').strip() + ', ' + shell('date').strip())
 say(adb('install', '-r', APK, timeout=300).strip())
+shell('logcat -G 16M')
 shell('logcat -c')
+time.sleep(15)
 
 launch()
 check(bool(wait('Turn on alerts', 60)), 'The app opens on the welcome screen')
@@ -340,7 +345,8 @@ check('Last automatic check' in said, 'The Alerts screen shows when the last aut
 logcat = adb('logcat', '-d', timeout=120)
 keep = re.compile(r'ReactNative|vacancybell|TaskService|TaskManager|BackgroundTask|WM-|AndroidRuntime|FATAL|expo', re.I)
 open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in logcat.splitlines() if keep.search(l))[-400000:])
-crash = re.search(rf'FATAL EXCEPTION[\s\S]{{0,400}}{re.escape(PKG)}[\s\S]{{0,1500}}', logcat)
+crash = re.search(rf'FATAL EXCEPTION[\s\S]{{0,400}}{re.escape(PKG)}[\s\S]{{0,1500}}|Fatal signal[^\n]*(?:{re.escape(PKG)}|vacancybell)[\s\S]{{0,1500}}', logcat)
 check(not crash, 'No crash' + (': ' + crash.group(0)[:900] if crash else ''))
+check(f'ANR in {PKG}' not in logcat, 'The app never froze')
 say(f'\n{len(problems)} problems' if problems else '\nEverything worked')
 sys.exit(1 if problems else 0)

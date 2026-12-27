@@ -123,7 +123,16 @@ test('RBI takes the posting date from the heading above', () => {
 
 test('ISRO, BARC, Punjab and PPSC', () => {
   const [i] = read(src('isro'), '<table><tr><td>Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C <a href="NESACRecruitment25.html">Read More</a></td></tr></table>');
-  assert.deepEqual([i.kind, i.posted, i.ref], ['vacancy', '2026-12-15', 'NESAC/RMT-TEMP/WI-03/2026']);
+  assert.deepEqual([i.title, i.kind, i.posted, i.ref], ['Recruitment to the temporary positions of Project Scientist-C', 'vacancy', '2026-12-15', 'NESAC/RMT-TEMP/WI-03/2026']);
+  const isro = (t: string) => read(src('isro'), `<table><tr><td>${t} <a href="XRecruitment1.html">Read More</a></td></tr></table>`)[0];
+  const titles: [string, string, string | undefined][] = [
+    ['ADVT NO. A.26012/1/2023-I (Vol.II) DATED 26.10.2026: - Inviting online applications for the post of Accounts Officer (Finance).', 'Inviting online applications for the post of Accounts Officer (Finance).', 'A.26012/1/2023-I (Vol.II)'],
+    ['Advt. No. HSFC:02:RMT:2026, Dated:09.10.2026 - Inviting applications for the post GROUP ‘A’ Medical Officer - SD', 'Inviting applications for the post GROUP ‘A’ Medical Officer - SD', 'HSFC:02:RMT:2026'],
+    ['Revised: Advt. No. DS_8C-12012/1/2026-Sec.VIII dated 30/09/2026 - Inviting applications for the post of Director.', 'Revised: Inviting applications for the post of Director.', 'DS_8C-12012/1/2026-Sec.VIII'],
+    ['Advt No.ISTRAC:02:2026 dated 27.06.2026,Date of conducting the Skill Test: 07-16 December 2026.', 'Date of conducting the Skill Test: 07-16 December 2026.', 'ISTRAC:02:2026'],
+    ["Selection Panel for the post of Scientist/ Engineer- 'SC' against Advertisement No. URSC:01:2026 dated 21.03.2026", "Selection Panel for the post of Scientist/ Engineer- 'SC' against Advertisement No. URSC:01:2026 dated 21.03.2026", 'URSC:01:2026'],
+  ];
+  for (const [full, title, ref] of titles) assert.deepEqual([isro(full).title, isro(full).ref], [title, ref]);
   const [b] = read(src('barc'), '<tr><th>Advertisement No.</th><th>Title</th><th>Last Date</th><th>Details</th></tr><tr><td>HRDD</td><td>BARC Training Schools OCES-2027 and DGFS-2027<a href="https://www.barcocesexam.in">Click Here to Apply Online</a></td><td>12-Jan-2027</td><td><a href="vacancy30.pdf"><img></a></td></tr>');
   assert.deepEqual([b.title, b.lastDate, b.url], ['BARC Training Schools OCES-2027 and DGFS-2027', '2027-01-12', 'https://www.barc.gov.in/careers/vacancy30.pdf']);
   const [p] = read(src('punjab'), '<ul class="list"><li><span>1</span><span class="tender-title"><a href="https://punjab.gov.in/a.pdf">Recruitment of Senior Pilot</a> File Size: 495.59 KB</span><span>Civil Aviation</span><span></span><span>31-12-2026</span></li></ul>');

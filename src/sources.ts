@@ -184,9 +184,12 @@ export const SOURCES: Source[] = [
       unique(blocks(clean(body), 'tr').flatMap((row) => {
         const a = links(row).find((l) => /recruit/i.test(l.href));
         if (!a) return [];
-        const title = text(row).replace(/\s*Read More\s*$/i, '');
-        const ref = title.match(/\b(?:Advt\.?|Advertisement)\s*No\.?\s*:?\s*(.+?)\s+dated/i)?.[1];
-        return [{ key: norm(title), title, url: absolute(a.href, 'https://www.isro.gov.in/Careers.html'), ref, kind: kindOf(title), posted: findDate(title.match(/dated\s*:?\s*(\S+)/i)?.[1] ?? '') }];
+        const full = text(row).replace(/\s*Read More\s*$/i, '');
+        const ref = full.match(/\b(?:Advt\.?|Advertisement)\s*No\.?\s*:?\s*(.+?),?\s+dated/i)?.[1];
+        // Most titles open with the advertisement number and date. Those have their own fields, and in an alert they
+        // would push the job itself out of sight.
+        const title = full.replace(/^(Revised:\s*)?(?:Advt\.?|Advertisement)\s*No\.?.{3,60}?\bdated\s*:?\s*[\d./-]+[\s:,–-]*(?=.{12})/i, '$1');
+        return [{ key: norm(full), title, url: absolute(a.href, 'https://www.isro.gov.in/Careers.html'), ref, kind: kindOf(full), posted: findDate(full.match(/dated\s*:?\s*(\S+)/i)?.[1] ?? '') }];
       })),
   },
   {
@@ -242,9 +245,12 @@ export const request = (s: Source) => ({
 /** Pages that ask a visitor to prove they are using a browser. The app does not try to pass these. */
 const BROWSER_CHECK = /bobcmn|\/TSPD\/|_Incapsula_|cf-chl|challenge-platform|g-recaptcha|h-captcha|<title>\s*(Just a moment|Request Rejected|Access Denied)/i;
 
+/** Known and not fixable from here, so it is explained in the list of sites but not raised as a problem. */
+export const BROWSER_ONLY = 'This site answers only to web browsers, so the app cannot watch it';
+
 /** Reads a source's response. An empty page where jobs are always listed counts as a failure, not "no jobs". */
 export function read(source: Source, body: string): Found[] {
-  if (body.length < 60000 && BROWSER_CHECK.test(body)) throw new Error('This site is answering only to web browsers right now. Tap its name to open it');
+  if (body.length < 60000 && BROWSER_CHECK.test(body)) throw new Error(BROWSER_ONLY);
   const found = source.parse(body);
   if (!found.length && !source.mayBeEmpty) throw new Error('The page layout has changed');
   return found;

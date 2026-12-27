@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { isNew, visible, type View as ListView } from '../merge.ts';
-import { SECTORS, SOURCES, sourceById, type Sector } from '../sources.ts';
+import { BROWSER_ONLY, SECTORS, SOURCES, sourceById, type Sector } from '../sources.ts';
 import type { State } from '../store.ts';
 import { Button, Chip, Empty, Icon, JobRow } from './parts';
 import { C, F, T } from './theme';
@@ -20,7 +20,10 @@ export function Jobs({ state, busy, onRefresh, onOpen, onSources }: { state: Sta
   const [sector, setSector] = useState<Sector>();
   const [query, setQuery] = useState('');
   const jobs = useMemo(() => visible(state, { view, sector, query }, (id) => sourceById(id)?.sector), [state, view, sector, query]);
-  const failed = SOURCES.filter((x) => !state.settings.off.includes(x.id) && state.sources[x.id]?.error);
+  const failed = SOURCES.filter((x) => {
+    const error = state.sources[x.id]?.error;
+    return !state.settings.off.includes(x.id) && error && error !== BROWSER_ONLY;
+  });
 
   return (
     <View style={{ flex: 1 }}>

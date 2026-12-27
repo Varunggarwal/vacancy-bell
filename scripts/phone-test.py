@@ -178,7 +178,7 @@ if tap('^Send a test alert$'):
     time.sleep(3)
     check(any(t == 'Test alert' for t, _ in shown_alerts()), 'A test alert is shown')
     shot('09-test-alert')
-    # Android bundles four or more alerts of one app, so this one is cleared before the real ones come.
+    # Cleared, so that only the real alerts are on the screen later.
     shell('cmd statusbar expand-notifications')
     time.sleep(2)
     tap('^Clear all$', 8) or shell('cmd statusbar collapse')
@@ -310,6 +310,9 @@ try:
         time.sleep(2)
         shot('12-background-alerts')
         alert = next((a for a in shown_alerts() if a[0] != 'Test alert'), None)
+        # Android bundles the alerts of one app. A tap on the bundle opens the list; a tap inside it opens a job.
+        tap('^Expand$', 8, last=False)
+        shot('12-background-alerts-expanded')
         if alert and tap(re.escape(alert[1][:40]), 10):
             time.sleep(6)
             shot('13-opened-from-alert')

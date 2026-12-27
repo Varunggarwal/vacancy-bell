@@ -58,3 +58,14 @@ test('in All notices, undated old notices go last and new ones first', () => {
   const s = merge(first, sbi, [f('old', 'Undated old'), f('fresh', 'Undated new')], now).state;
   assert.deepEqual(visible(s, { view: 'all', query: '' }, () => 'Banking', now).map((j) => j.key), ['fresh', 'dated', 'old']);
 });
+
+test('new jobs come first in Open to apply for two days, then go by last date', () => {
+  const first = merge(base, sbi, [f('soon', 'Soon', '2026-12-29')], now).state;
+  const s = merge(first, sbi, [f('soon', 'Soon', '2026-12-29'), f('new', 'New one', '2027-02-01')], now).state;
+  const keys = (at: Date) => visible(s, { view: 'open', query: '' }, () => 'Banking', at).map((j) => j.key);
+  assert.deepEqual(keys(now), ['new', 'soon']);
+  assert.deepEqual(keys(new Date(2026, 11, 29, 23)), ['new', 'soon']);
+  assert.deepEqual(keys(new Date(2026, 11, 30, 23)), ['new']);
+  const later = merge(first, sbi, [f('a', 'Later', '2027-03-01'), f('b', 'Sooner', '2027-01-05')], now).state;
+  assert.deepEqual(visible(later, { view: 'open', query: '' }, () => 'Banking', new Date(2026, 11, 31, 12)).map((j) => j.key), ['b', 'a']);
+});

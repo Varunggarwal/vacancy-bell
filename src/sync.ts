@@ -7,9 +7,12 @@ const LIMIT_SECONDS = 25;
 
 class SiteError extends Error {
   detail?: string;
-  constructor(message: string, detail?: string) {
+  /** A connection that broke at once is worth another try; a slow or refusing site is not. */
+  broken: boolean;
+  constructor(message: string, detail?: string, broken = false) {
     super(message);
     this.detail = detail?.slice(0, 200) || undefined;
+    this.broken = broken;
   }
 }
 
@@ -32,10 +35,20 @@ function get(source: Source): Promise<string> {
       // React Native leaves the technical reason in this private field. Android also reports its time limit this way.
       const reason = String((x as { _response?: string })._response ?? '');
       if (/^timeout$/i.test(reason)) slow();
-      else reject(new SiteError('The site could not be reached', reason));
+      else reject(new SiteError('The site could not be reached', reason, true));
     };
     x.send();
   });
+}
+
+/** Some sites (IBPS is one) drop a share of connections at random and answer the next one. */
+async function getWithRetry(source: Source, tries = 3): Promise<string> {
+  try {
+    return await get(source);
+  } catch (e) {
+    if (tries > 1 && e instanceof SiteError && e.broken) return getWithRetry(source, tries - 1);
+    throw e;
+  }
 }
 
 let running: Promise<State> | undefined;
@@ -53,7 +66,7 @@ async function run(onStep?: (s: State) => void): Promise<State> {
     let next: State;
     let alerts: Alert[] = [];
     try {
-      const found = read(source, await get(source));
+      const found = read(source, await getWithRetry(source));
       next = await update((s) => {
         const m = merge(s, source, found);
         alerts = m.alerts;

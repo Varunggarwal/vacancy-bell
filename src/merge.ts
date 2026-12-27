@@ -47,6 +47,9 @@ export function wanted(a: Alert, state: State, now = new Date()): boolean {
 
 export type View = 'open' | 'all';
 
+/** Marked "New" and listed first for two days, so the jobs behind a bundle of alerts are easy to find. */
+export const isNew = (j: Job, now = new Date()) => !!j.fresh && now.getTime() - Date.parse(j.firstSeen) < 2 * 86400000;
+
 export function visible(state: State, opt: { view: View; sector?: string; query: string }, sectorOf: (sourceId: string) => string | undefined, now = new Date()): Job[] {
   const words = opt.query.toLowerCase().split(/\s+/).filter(Boolean);
   const off = new Set(state.settings.off);
@@ -67,6 +70,7 @@ export function visible(state: State, opt: { view: View; sector?: string; query:
   };
   if (opt.view === 'all') return list.sort((a, b) => recent(b).localeCompare(recent(a)));
   return list.sort((a, b) => {
+    if (isNew(a, now) !== isNew(b, now)) return isNew(a, now) ? -1 : 1;
     if (a.lastDate && b.lastDate) return a.lastDate.localeCompare(b.lastDate);
     if (a.lastDate || b.lastDate) return a.lastDate ? -1 : 1;
     return recent(b).localeCompare(recent(a));

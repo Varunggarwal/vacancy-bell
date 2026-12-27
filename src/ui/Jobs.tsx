@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { visible, type View as ListView } from '../merge.ts';
+import { isNew, visible, type View as ListView } from '../merge.ts';
 import { SECTORS, SOURCES, sourceById, type Sector } from '../sources.ts';
-import type { Job, State } from '../store.ts';
+import type { State } from '../store.ts';
 import { Button, Chip, Empty, Icon, JobRow } from './parts';
 import { C, F, T } from './theme';
 
@@ -21,7 +21,6 @@ export function Jobs({ state, busy, onRefresh, onOpen, onSources }: { state: Sta
   const [query, setQuery] = useState('');
   const jobs = useMemo(() => visible(state, { view, sector, query }, (id) => sourceById(id)?.sector), [state, view, sector, query]);
   const failed = SOURCES.filter((x) => !state.settings.off.includes(x.id) && state.sources[x.id]?.error);
-  const isNew = (j: Job) => !!j.fresh && Date.now() - Date.parse(j.firstSeen) < 2 * 86400000;
 
   return (
     <View style={{ flex: 1 }}>

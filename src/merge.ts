@@ -57,10 +57,13 @@ export function visible(state: State, opt: { view: View; sector?: string; query:
     const hay = `${j.title} ${j.ref ?? ''} ${sectorOf(j.sourceId) ?? ''} ${j.sourceId}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
-  // An undated notice is placed by when the app first saw it, but never later than its own last date.
+  // A notice with no posting date goes by its last date, or by when the app first saw it if it is new.
+  // Undated notices that were already on a site at the first read could be years old, so they go last.
   const recent = (j: Job) => {
     const seen = j.firstSeen.slice(0, 10);
-    return j.posted ?? j.opens ?? (j.lastDate && j.lastDate < seen ? j.lastDate : seen);
+    if (j.posted ?? j.opens) return (j.posted ?? j.opens) as string;
+    if (j.lastDate) return j.lastDate < seen ? j.lastDate : seen;
+    return j.fresh ? seen : '';
   };
   if (opt.view === 'all') return list.sort((a, b) => recent(b).localeCompare(recent(a)));
   return list.sort((a, b) => {

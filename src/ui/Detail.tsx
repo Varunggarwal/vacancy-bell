@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deadlineText, findDate, longDay } from '../dates.ts';
 import { sourceById } from '../sources.ts';
 import type { Job, Saved } from '../store.ts';
@@ -7,6 +8,7 @@ import { Button, Icon, KIND_LABEL, Stamp, isUrgent } from './parts';
 import { C, F, T } from './theme';
 
 export function Detail({ job, saved, alerts, onBack, onSave, onChange }: { job: Job; saved?: Saved; alerts: boolean; onBack: () => void; onSave: () => void; onChange: (s: Saved) => void }) {
+  const { top } = useSafeAreaInsets();
   const src = sourceById(job.sourceId);
   const last = job.lastDate ?? saved?.myDate;
   const [typed, setTyped] = useState('');
@@ -20,7 +22,7 @@ export function Detail({ job, saved, alerts, onBack, onSave, onChange }: { job: 
     ['Type', KIND_LABEL[job.kind]], ['Advertisement', job.ref], ['Posted', job.posted && longDay(job.posted)], ['Applications opened', job.opens && longDay(job.opens)],
   ];
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.sheet }}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={top} style={{ flex: 1, backgroundColor: C.sheet }}>
       <View style={s.bar}>
         <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" style={s.round}><Icon name="arrow-left" /></Pressable>
         <View style={{ flex: 1 }} />

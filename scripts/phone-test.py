@@ -1,7 +1,8 @@
 """Uses the app on a test phone (an Android emulator) and fails if it does not work.
 
 It turns alerts on, reads the real sites, opens a job, and sends a test alert. Then it closes the app, makes it
-forget a few jobs, lets Android run the background check, and expects an alert for those jobs.
+forget a few jobs, lets Android run the background check, and expects an alert for those jobs. It does this twice:
+once with the app closed by Android, and once with the app closed by the user.
 """
 import json, os, re, sqlite3, subprocess, sys, time
 import xml.etree.ElementTree as ET
@@ -66,6 +67,13 @@ def find(pattern):
     return hits
 
 
+def box(pattern):
+    for n in nodes():
+        if re.search(pattern, n.get('text') or n.get('content-desc') or ''):
+            return tuple(map(int, re.findall(r'-?\d+', n.get('bounds'))))
+    return None
+
+
 def wait(pattern, secs=30):
     end = time.time() + secs
     while time.time() < end:
@@ -119,6 +127,7 @@ def launch():
 adb('root')
 time.sleep(3)
 adb('wait-for-device')
+shell('settings put global auto_time_zone 0')
 shell('cmd alarm set-timezone Asia/Kolkata')
 say('Phone: Android ' + shell('getprop ro.build.version.release').strip() + ', ' + shell('date').strip())
 say(adb('install', '-r', APK, timeout=300).strip())
@@ -172,7 +181,10 @@ if tap('^Send a test alert$'):
 if tap('^officer, scientist$'):
     time.sleep(2)
     shot('10-keyboard')
-    check(bool(find('^officer, scientist$')), 'The keyboard does not cover the keyword field')
+    keys = re.search(r'type=ime\b[^\n]*?frame=\[\d+,(\d+)\]\[\d+,\d+\][^\n]*visible=true', shell('dumpsys window'))
+    field = box('^officer, scientist$')
+    say(f'      field {field}, keyboard starts at {keys and keys.group(1)}')
+    check(bool(keys and field and field[3] <= int(keys.group(1))), 'The keyboard does not cover the keyword field')
     shell('input keyevent KEYCODE_BACK')
     time.sleep(1)
 for i in range(3):
@@ -180,79 +192,127 @@ for i in range(3):
     shot(f'11-sites-{i + 1}')
 
 # The background check, with the app closed.
-shell('input keyevent KEYCODE_HOME')
-time.sleep(3)
-for _ in range(10):
-    shell(f'am kill {PKG}')
-    time.sleep(1)
-    if not shell(f'pidof {PKG}').strip():
-        break
-check(not shell(f'pidof {PKG}').strip(), 'The app is fully closed')
+DB = f'/data/data/{PKG}/databases/RKStorage'
+STORE = "select key, value from catalystLocalStorage where key like 'vacancy-bell/%'"
 
-db_dir = f'/data/data/{PKG}/databases'
-adb('pull', f'{db_dir}/RKStorage', 'RKStorage')
-for ext in ('-wal', '-journal', '-shm'):
-    if os.path.exists('RKStorage' + ext):
-        os.remove('RKStorage' + ext)
-    if 'No such' not in shell(f'ls {db_dir}/RKStorage{ext}'):
-        adb('pull', f'{db_dir}/RKStorage{ext}', f'RKStorage{ext}')
-forgotten = []
-try:
+
+def pull_state():
+    for ext in ('', '-wal', '-shm', '-journal'):
+        if os.path.exists('RKStorage' + ext):
+            os.remove('RKStorage' + ext)
+        if 'No such' not in shell(f'ls {DB}{ext}'):
+            adb('pull', DB + ext, 'RKStorage' + ext)
     con = sqlite3.connect('RKStorage')
-    key, value = con.execute("select key, value from catalystLocalStorage where key like 'vacancy-bell/%'").fetchone()
-    state = json.loads(value)
-    json.dump(state, open(f'{OUT}/state.json', 'w'), indent=1, ensure_ascii=False)
-    for sid, st in sorted(state['sources'].items()):
-        n = sum(j['sourceId'] == sid for j in state['jobs'])
-        say(f"      {sid}: {'could not be read: ' + st['error'] + ' ' + (st.get('detail') or '') if st.get('error') else f'{n} notices'}")
+    key, value = con.execute(STORE).fetchone()
+    return con, key, json.loads(value)
+
+
+def forget(skip):
+    """Removes up to three open jobs from the app's list, so the next check sees them as new. Returns their titles."""
+    con, key, state = pull_state()
     today = time.strftime('%Y-%m-%d')
-    fine = [j for j in state['jobs'] if j['kind'] == 'vacancy' and (j.get('lastDate') or '9') > today and not state['sources'][j['sourceId']].get('error')]
-    forgotten = [j for j in fine if j['id'] not in state['saved']][:3]
-    ids = {j['id'] for j in forgotten}
-    state['jobs'] = [j for j in state['jobs'] if j['id'] not in ids]
+    fine = [j for j in state['jobs'] if j['kind'] == 'vacancy' and (j.get('lastDate') or '9') > today
+            and not state['sources'][j['sourceId']].get('error') and j['id'] not in state['saved'] and j['title'] not in skip]
+    gone = fine[:3]
+    state['jobs'] = [j for j in state['jobs'] if j not in gone]
     con.execute('update catalystLocalStorage set value=? where key=?', (json.dumps(state), key))
     con.commit()
     con.execute('pragma wal_checkpoint(truncate)')
     con.close()
-    owner = shell(f'stat -c %u:%g {db_dir}/RKStorage').strip()
-    shell(f'rm -f {db_dir}/RKStorage-wal {db_dir}/RKStorage-shm {db_dir}/RKStorage-journal')
-    adb('push', 'RKStorage', f'{db_dir}/RKStorage')
-    shell(f'chown {owner} {db_dir}/RKStorage; chmod 660 {db_dir}/RKStorage; restorecon {db_dir}/RKStorage')
-    say('      made the app forget: ' + ' | '.join(j['title'][:60] for j in forgotten))
-except Exception as e:  # noqa: BLE001 - reported as a failed step
-    check(False, f'The stored list could be edited for the test ({e!r})')
+    owner = shell(f'stat -c %u:%g {DB}').strip()
+    shell(f'rm -f {DB}-wal {DB}-shm {DB}-journal')
+    adb('push', 'RKStorage', DB)
+    shell(f'chown {owner} {DB}; chmod 660 {DB}; restorecon {DB}')
+    return [j['title'] for j in gone]
 
-jobs = shell('dumpsys jobscheduler')
-open(f'{OUT}/jobscheduler.txt', 'w').write('\n'.join(l for l in jobs.splitlines() if PKG in l or 'systemjobscheduler' in l))
-ids = sorted({m.group(1) for l in jobs.splitlines() if 'JOB ' in l and PKG in l for m in [re.search(r'u\d+a\d+/(\d+)', l)] if m})
-check(bool(ids), f'Android has the background check scheduled (job {", ".join(ids) or "none"})')
-for i in ids:
-    say('      ' + shell(f'cmd jobscheduler run -f -n androidx.work.systemjobscheduler {PKG} {i}').strip().replace('\n', ' '))
-if ids and forgotten:
+
+def job_id():
+    for l in shell('dumpsys jobscheduler').splitlines():
+        m = 'JOB ' in l and PKG in l and re.search(r'u\d+a\d+/(\d+)', l)
+        if m:
+            return m.group(1)
+    return None
+
+
+def run_job():
+    i = job_id()
+    if i is not None:
+        say('      ' + shell(f'cmd jobscheduler run -f -n androidx.work.systemjobscheduler {PKG} {i}').strip().replace('\n', ' '))
+    return i
+
+
+def app_log(pattern):
+    return [l for l in adb('logcat', '-d').splitlines() if re.search(pattern, l)]
+
+
+def background_check(name, close, again, skip):
+    """Closes the app with `close`, runs the scheduled check and expects alerts for the forgotten jobs."""
+    shell('input keyevent KEYCODE_HOME')
+    time.sleep(3)
+    close()
+    time.sleep(2)
+    check(not shell(f'pidof {PKG}').strip(), f'{name}: the app is fully closed')
+    titles = forget(skip)
+    if not titles:
+        say(f'SKIP  {name}: no job could be read from this location')
+        return []
+    say('      made the app forget: ' + ' | '.join(t[:60] for t in titles))
+    before = set(shown_alerts())
+    shell('logcat -c')
+    if not check(run_job() is not None, f'{name}: Android has the check scheduled'):
+        return titles
+    if again:
+        # After the user closes an app, Android's scheduler first puts the check back in the queue. Outside a test it
+        # is already due and runs at once; here it has to be asked again.
+        time.sleep(12)
+        run_job()
     began = time.time()
-    got = []
-    while time.time() < began + 240 and not got:
+    while time.time() < began + 150 and not app_log('background check (finished|failed)'):
         time.sleep(4)
-        got = [a for a in shown_alerts() if a[0] != 'Test alert']
-    say(f'      waited {time.time() - began:.0f} s')
-    while time.time() < began + 240 and 'background check finished' not in adb('logcat', '-d', '-s', 'ReactNativeJS'):
-        time.sleep(4)
-    say(f'      background check over after {time.time() - began:.0f} s')
-    got = [a for a in shown_alerts() if a[0] != 'Test alert']
+    say(f'      check over after {time.time() - began:.0f} s: ' + ' '.join(l.split('ReactNativeJS: ')[-1] for l in app_log('Vacancy Bell: background')))
+    time.sleep(2)
+    got = [a for a in shown_alerts() if a not in before]
     for a in got:
         say(f'      alert: {a[0]} / {a[1][:110]}')
-    check(bool(got), 'With the app closed, the background check finds the forgotten jobs and alerts')
-    shell('cmd statusbar expand-notifications')
-    time.sleep(2)
-    shot('12-background-alerts')
-    if got and tap(re.escape(got[0][0][:30]), 10):
-        time.sleep(6)
-        shot('13-opened-from-alert')
-        check(bool(wait('Open official notice', 20)), 'Tapping an alert opens that job')
-    else:
-        shell('cmd statusbar collapse')
-elif not forgotten:
-    say('SKIP  No job could be read from this location, so the background alert was not tested')
+    if not check(len(got) >= len(titles), f'{name}: the background check alerts for the {len(titles)} forgotten jobs'):
+        say('\n'.join('      ' + l[6:250] for l in app_log(r'WM-(System|Worker|Force)|BackgroundTask|TaskService|ReactNativeJS|AndroidRuntime')[:80]))
+    return titles
+
+
+def closed_by_android():
+    for pid in shell(f'pidof {PKG}').split():
+        shell(f'kill -9 {pid}')
+
+
+def closed_by_user():
+    for _ in range(10):
+        shell(f'am kill {PKG}')
+        time.sleep(1)
+        if not shell(f'pidof {PKG}').strip():
+            break
+
+
+try:
+    con, _, state = pull_state()
+    con.close()
+    json.dump(state, open(f'{OUT}/state.json', 'w'), indent=1, ensure_ascii=False)
+    for sid, st in sorted(state['sources'].items()):
+        n = sum(j['sourceId'] == sid for j in state['jobs'])
+        say(f"      {sid}: {'could not be read: ' + st['error'] + ' ' + (st.get('detail') or '') if st.get('error') else f'{n} notices'}")
+    used = background_check('Closed by Android', closed_by_android, False, [])
+    background_check('Closed by the user', closed_by_user, True, used)
+except Exception as e:  # noqa: BLE001 - reported as a failed step
+    check(False, f'The background test could run ({e!r})')
+shell('cmd statusbar expand-notifications')
+time.sleep(2)
+shot('12-background-alerts')
+opened = [a for a in shown_alerts() if a[0] != 'Test alert']
+if opened and tap('^' + re.escape(opened[0][0]), 10):
+    time.sleep(6)
+    shot('13-opened-from-alert')
+    check(bool(wait('Open official notice', 20)), 'Tapping an alert opens that job')
+else:
+    shell('cmd statusbar collapse')
 launch()
 shell('input keyevent KEYCODE_BACK')
 time.sleep(1)
@@ -260,17 +320,14 @@ launch()
 tap('^Alerts$')
 time.sleep(1)
 shot('14-last-check')
-say('      ' + ' '.join(t for _, _, t in find('automatic check'))[:200])
+said = ' '.join(t for _, _, t in find('automatic check'))[:200]
+say('      ' + said)
+check('Last automatic check' in said, 'The Alerts screen shows when the last automatic check ran')
 
 logcat = adb('logcat', '-d', timeout=120)
 keep = re.compile(r'ReactNative|vacancybell|TaskService|TaskManager|BackgroundTask|WM-|AndroidRuntime|FATAL|expo', re.I)
 open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in logcat.splitlines() if keep.search(l))[-400000:])
 crash = re.search(rf'FATAL EXCEPTION[\s\S]{{0,400}}{re.escape(PKG)}[\s\S]{{0,1500}}', logcat)
 check(not crash, 'No crash' + (': ' + crash.group(0)[:900] if crash else ''))
-if problems:
-    say('\nLog around the background check')
-    lines = open(f'{OUT}/logcat.txt').read().splitlines()
-    start = next((i for i, l in enumerate(lines) if 'doWork' in l or 'WM-' in l and 'systemjob' in l.lower()), 0)
-    say('\n'.join(l[:260] for l in lines[start:start + 260]))
 say(f'\n{len(problems)} problems' if problems else '\nEverything worked')
 sys.exit(1 if problems else 0)

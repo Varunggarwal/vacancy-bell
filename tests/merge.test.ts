@@ -52,3 +52,9 @@ test('only what appears after the first read of a site is marked new', () => {
   assert.deepEqual(b.jobs.map((j) => j.fresh), [undefined, true]);
   assert.deepEqual(merge(b, sbi, [f('1', 'Clerk'), f('2', 'Officer')], now).state.jobs.map((j) => j.fresh), [undefined, true]);
 });
+
+test('in All notices, undated old notices go last and new ones first', () => {
+  const first = merge(base, sbi, [f('old', 'Undated old'), { ...f('dated', 'Dated'), posted: '2026-12-01' }], now).state;
+  const s = merge(first, sbi, [f('old', 'Undated old'), f('fresh', 'Undated new')], now).state;
+  assert.deepEqual(visible(s, { view: 'all', query: '' }, () => 'Banking', now).map((j) => j.key), ['fresh', 'dated', 'old']);
+});

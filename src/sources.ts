@@ -34,11 +34,17 @@ export interface Source {
 export function kindOf(title: string, fallback: Kind = 'update'): Kind {
   const t = title.toLowerCase();
   if (/admit card|call letter|hall ticket/.test(t)) return 'exam';
-  if (/\bresults?\b|\bmerit\b|cut.?off|\bmarks\b|selection panel|select list|wait(ing)? ?list|shortlist|screened.in|selected candidates|response sheet|answer key/.test(t)) return 'result';
-  if (/intimation|exam(ination)? (date|schedule)|time slot|skill test|typing test|\bcbt\b|computer based (test|exam)|(document|identity) verification|scrutiny|(?<!walk.in.)interview schedule|for (attending the )?interview|re.?schedul|re-?exam|postpone/.test(t)) return 'exam';
-  if (/corrigend|addend|extension|extended|clarification|withdr[ae]w|cancel|reduction|important notice|public notice regarding (?!recruitment)|wrongly/.test(t)) return 'update';
-  if (/recruit|vacanc|\badvt\b|advertis|inviting|invited?\b|engagement|apprentice|fellowship|walk.in|filling up|\bcen\b/.test(t)) return 'vacancy';
+  if (/\bresults?\b|\bmerit\b|cut.?off|\bmarks\b|selection panel|select list|wait(ing)? ?list|shortlist|screened.in|selected candidates|list of candidates?\b|provisionally selected|no candidate|allotment announced|response sheet|answer key/.test(t)) return 'result';
+  if (/intimation|exam(ination)? (date|schedule)|time slot|skill test|typing test|\bcbt\b|computer based (test|exam)|(document|identity) verification|scrutiny|(?<!walk.in.)interview schedule|schedule of interview|for (attending the )?interview|re.?schedul|re-?exam|postpone/.test(t)) return 'exam';
+  if (/corrigend|addend|updated vacanc|extension|extended|clarification|withdr[ae]w|cancel|reduction|important notice|public notice regarding (?!recruitment)|wrongly/.test(t)) return 'update';
+  if (/recruit|vacanc|\badvt\b|advertis|inviting|invited?\b|engagement|apprentice|fellowship|walk.in|filling up|apply online|online (registration|application)|\bcen\b/.test(t)) return 'vacancy';
   return fallback;
+}
+
+/** For pages that list openings only: there, "last date extended" is still a job to apply for. */
+function openingKind(title: string): Kind {
+  const kind = kindOf(title, 'vacancy');
+  return kind === 'update' && !/withdr[ae]w|cancel/i.test(title) ? 'vacancy' : kind;
 }
 
 const cells = (row: string) => [...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((m) => m[1]);
@@ -116,14 +122,27 @@ export const SOURCES: Source[] = [
   },
   {
     id: 'ibps', name: 'IBPS (public sector banks)', org: 'IBPS', sector: 'Banking', page: 'https://www.ibps.in/',
-    parse: (body) =>
-      unique(links(clean(body)).flatMap((a) => {
-        const url = absolute(a.href, 'https://www.ibps.in/');
-        const reg = /^https:\/\/ibpsreg\.ibps\.in\/[^/]+/i.test(url);
-        if (!reg && !/^CRP[\s-]/i.test(a.label)) return [];
+    parse: (body) => {
+      const page = 'https://www.ibps.in/';
+      const html = clean(body);
+      // Recruitments IBPS runs for others, each with its own registration site.
+      const openings = links(html).flatMap((a) => {
+        const url = absolute(a.href, page).replace(/\/$/, '');
+        if (!/^https:\/\/ibpsreg\.ibps\.in\/[^/]+/i.test(url)) return [];
         const title = a.label.replace(/\s*[-–(]*\s*Registration\s+From.*$/i, '').trim();
-        return [{ key: reg ? url.replace(/\/$/, '') : `${url} ${norm(title)}`, title, url, kind: reg ? 'vacancy' as const : kindOf(title), opens: reg ? findDate(a.label) : undefined }];
-      })),
+        return [{ key: url, title, url, kind: openingKind(title), opens: findDate(a.label) }];
+      });
+      // Notices about the common bank exams (CRP PO, Clerk, SO, RRB): a heading, a date and a line of text.
+      const notices = html.split(/<div\b[^>]*class="[^"]*\bcustom-card\b[^"]*"[^>]*>/i).slice(1).flatMap((card) => {
+        const [head, line] = links(card);
+        const posted = findDate(text(card).match(/Posted on\s*(.{6,20})/i)?.[1] ?? '');
+        if (!head || !posted) return [];
+        const title = line?.label || head.label;
+        const url = absolute(head.href, page);
+        return [{ key: `${url} ${norm(title)}`, title, url, ref: head.label.slice(0, 60), kind: kindOf(title), posted }];
+      });
+      return unique([...openings, ...notices]);
+    },
   },
   {
     id: 'sbi', name: 'State Bank of India', org: 'SBI', sector: 'Banking', page: 'https://sbi.bank.in/web/careers/current-openings',
@@ -137,7 +156,10 @@ export const SOURCES: Source[] = [
         const range = findDates(t.match(/\(\s*Apply Online[^)]*\)|APPLY ONLINE\s*\([^)]*\)/i)?.[0] ?? '');
         const apply = links(card).find((a) => /apply/i.test(a.label));
         const page = 'https://sbi.bank.in/web/careers/current-openings';
-        return [{ key: no[1].toLowerCase(), title, url: apply ? absolute(apply.href, page) : page, ref: no[1], kind: kindOf(title, 'vacancy'), opens: range.length > 1 ? range[0] : undefined, lastDate: (last && findDate(last[1])) || (range.length > 1 ? range[range.length - 1] : undefined) }];
+        const lastDate = (last && findDate(last[1])) || (range.length > 1 ? range[range.length - 1] : undefined);
+        // Years of finished recruitments stay on this page. Only the ones still taking applications state a last date.
+        const kind = openingKind(title) === 'vacancy' && !lastDate ? 'update' as const : openingKind(title);
+        return [{ key: no[1].toLowerCase(), title, url: apply ? absolute(apply.href, page) : page, ref: no[1], kind, opens: range.length > 1 ? range[0] : undefined, lastDate }];
       })),
   },
   {
@@ -152,7 +174,7 @@ export const SOURCES: Source[] = [
           return [];
         }
         const url = absolute(a.href, page);
-        return [{ key: url.replace(/^.*\?/, ''), title: a.label, url, kind: kindOf(a.label, 'vacancy'), posted }];
+        return [{ key: url.replace(/^.*\?/, ''), title: a.label, url, kind: openingKind(a.label), posted }];
       })).slice(0, 40);
     },
   },
@@ -190,7 +212,7 @@ export const SOURCES: Source[] = [
         if (!a) return [];
         const url = absolute(a.href, 'https://punjab.gov.in/recruitments/');
         const dates = findDates(text(li.replace(/<a\b[\s\S]*?<\/a>/gi, ' ')));
-        return [{ key: url, title: a.label, url, kind: kindOf(a.label, 'vacancy'), lastDate: dates[dates.length - 1] }];
+        return [{ key: url, title: a.label, url, kind: openingKind(a.label), lastDate: dates[dates.length - 1] }];
       })),
   },
   {

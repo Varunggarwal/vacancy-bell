@@ -26,9 +26,14 @@ function get(source: Source): Promise<string> {
     x.timeout = LIMIT_SECONDS * 1000;
     for (const [name, value] of Object.entries(headers)) x.setRequestHeader(name, value);
     x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(x.responseText) : reject(new SiteError(`The site answered with error ${x.status}`)));
-    x.ontimeout = () => reject(new SiteError('The site took too long to answer'));
-    // React Native leaves the technical reason in this private field.
-    x.onerror = () => reject(new SiteError('The site could not be reached', String((x as { _response?: string })._response ?? '')));
+    const slow = () => reject(new SiteError('The site took too long to answer'));
+    x.ontimeout = slow;
+    x.onerror = () => {
+      // React Native leaves the technical reason in this private field. Android also reports its time limit this way.
+      const reason = String((x as { _response?: string })._response ?? '');
+      if (/^timeout$/i.test(reason)) slow();
+      else reject(new SiteError('The site could not be reached', reason));
+    };
     x.send();
   });
 }

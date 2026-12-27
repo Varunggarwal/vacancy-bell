@@ -41,6 +41,9 @@ test('tells vacancies apart from results and exam notices', () => {
     ['Public notice regarding recruitment to 75 posts of junior auditor group-b', 'vacancy'],
     ['Public notice regarding postponement of competitive examination for the posts of peon', 'exam'],
     ['Walk-in interview for Junior Research Fellowship', 'vacancy'],
+    ['RECRUITMENT OF SPECIALIST CADRE OFFICER ON REGULAR BASIS (LIST OF CANDIDATES PROVISIONALLY SELECTED ANNOUNCED)', 'result'],
+    ['RECRUITMENT OF PROBATIONARY OFFICERS (CIRCLE ALLOTMENT ANNOUNCED FOR SUCCESSFUL CANDIDATES)', 'result'],
+    ["Schedule of Interview for the post of Sci/ Eng.- 'SC' (Industrial Engineering)", 'exam'],
     ['Advt No.ISTRAC:02:2026 dated 27.06.2026 - Download Skill Test Admit Card for shortlisted candidates', 'exam'],
     ['Addendum to the Notice of Grade C Stenographers Examination, 2026', 'update'],
     ['Identity Verification (IV) for the candidates shortlisted in FRTA of MTS', 'result'],
@@ -78,16 +81,37 @@ test('RRB feed, empty and filled', () => {
   assert.deepEqual([a.kind, a.opens, a.lastDate, a.url], ['vacancy', '2026-11-05', '2026-12-04', 'https://www.rrbapply.gov.in/']);
 });
 
-test('IBPS carousel repeats each job; it is listed once', () => {
-  const item = '<div class="owl-item"><a href="https://ibpsreg.ibps.in/bomgeooct26/">BOM Recruitment of Generalist Officers in Scale II Registration From 16-Dec-26</a></div>';
-  const out = read(src('ibps'), item + item);
-  assert.equal(out.length, 1);
-  assert.deepEqual([out[0].title, out[0].opens], ['BOM Recruitment of Generalist Officers in Scale II', '2026-12-16']);
+test('IBPS registrations and exam notices', () => {
+  const item = '<div class="item"><a href="https://ibpsreg.ibps.in/rcffodec26/" target="_blank"><h4 class="heading">RCF</h4><p class="sub-heading mb-0">Recruitment for the post of Officer (Finance) E1 Grade</p><p>Registration From</p><p><strong>24-Dec-2026</strong></p></a></div>';
+  const card = (href: string, head: string, day: string, line: string) => `<div class="custom-card"> <div class="title-description"> <div class="heading"><a href="${href}" ><h3 class="heading-details">${head}</h3></a> <span class="crpdate">Posted on ${day}</span> </div> <a href="${href}" ><p class="sub-heading">${line}</p></a> </div></div>`;
+  const nav = '<ul><li><a href="https://www.ibps.in/index.php/clerical-cadre/">CRP CSA(Customer Service Associates)</a></li></ul>';
+  const out = read(src('ibps'), nav + card('https://www.ibps.in/index.php/management-trainees-xvi/', 'CRP-PO/MTs-XVI', '24 Dec, 2026', 'Corrigendum dated 24.12.2026 in connection with CRP-PO/MTs-XVI')
+    + card('https://www.ibps.in/a.pdf', 'CRP-CSA-XVI', '23 Dec, 2026', 'Updated Vacancies as on 23.12.2026 for Common Recruitment Process for CRP-CSA-XVI')
+    + card('https://www.ibps.in/b.pdf', 'CRP-RRBs-XVII', '01 Dec, 2026', 'Common Recruitment Process for Recruitment of Officers in RRBs (CRP RRBs XVII)') + item + item);
+  assert.deepEqual(out.map((o) => [o.title.slice(0, 32), o.kind, o.posted ?? o.opens]), [
+    ['RCF Recruitment for the post of ', 'vacancy', '2026-12-24'],
+    ['Corrigendum dated 24.12.2026 in ', 'update', '2026-12-24'],
+    ['Updated Vacancies as on 23.12.20', 'update', '2026-12-23'],
+    ['Common Recruitment Process for R', 'vacancy', '2026-12-01'],
+  ]);
+  assert.equal(out[1].ref, 'CRP-PO/MTs-XVI');
 });
 
 test('SBI cards', () => {
   const [a] = read(src('sbi'), '<div id="jobLinks"><div class="card"><div>ENGAGEMENT OF SPECIALIST CADRE OFFICER ON FIXED TERM EMPLOYMENT BASIS (FTE) (Apply Online from 22.12.2026 TO 11.01.2027)</div><p>ADVERTISEMENT NO: CRPD/SCO/2026-27/37 LAST DATE TO APPLY : 11-01-2027</p><div class="accordion-content collapse"><ul><li><a href="/documents/a.pdf">DOWNLOAD ADVERTISEMENT</a></li><li><a href="https://recruitment.sbi.bank.in/crpd-sco-2026-27-37/apply">APPLY ONLINE (22.12.2026 TO 11.01.2027)</a></li></ul></div></div></div>');
   assert.deepEqual([a.title, a.ref, a.opens, a.lastDate], ['ENGAGEMENT OF SPECIALIST CADRE OFFICER ON FIXED TERM EMPLOYMENT BASIS (FTE)', 'CRPD/SCO/2026-27/37', '2026-12-22', '2027-01-11']);
+});
+
+test('an SBI entry with no last date is not offered as open', () => {
+  const [a] = read(src('sbi'), '<div class="card">RECRUITMENT OF SPECIALIST CADRE OFFICER ON REGULAR BASIS ADVERTISEMENT NO: CRPD/SCO/2025-26/99 DOWNLOAD</div>');
+  assert.equal(a.kind, 'update');
+});
+
+test('an extended SBI registration is still a job to apply for', () => {
+  const card = (t: string, no: string) => `<div class="card">${t} ADVERTISEMENT NO: ${no} LAST DATE TO APPLY : 30-12-2026</div>`;
+  const out = read(src('sbi'), card('RECRUITMENT OF SPECIALIST CADRE OFFICER ON REGULAR BASIS (Online Registration Extended till 30.12.2026)', 'CRPD/SCO/2026-27/32') + card('RECRUITMENT OF OFFICERS (RECRUITMENT CANCELLED)', 'CRPD/SCO/2026-27/30'));
+  assert.deepEqual(out.map((o) => o.kind), ['vacancy', 'update']);
+  assert.equal(out[0].lastDate, '2026-12-30');
 });
 
 test('RBI takes the posting date from the heading above', () => {

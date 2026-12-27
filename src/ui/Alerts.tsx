@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EVERY_HOURS } from '../background';
 import { moment } from '../dates.ts';
 import { sendTest } from '../notify';
@@ -53,9 +54,10 @@ function Words({ label, hint, words, onChange }: { label: string; hint: string; 
 
 export function Alerts({ state, blocked, onAlerts, onSettings }: { state: State; blocked: boolean; onAlerts: (on: boolean) => void; onSettings: (p: Partial<Settings>) => void }) {
   const { settings } = state;
+  const { top } = useSafeAreaInsets();
   const flip = <X,>(list: X[], x: X) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={top} style={{ flex: 1 }}>
     <ScrollView keyboardShouldPersistTaps="handled">
       <Text style={[T.title, { paddingHorizontal: 18, paddingVertical: 10 }]} accessibilityRole="header">Alerts</Text>
       <Section title="Notify me">

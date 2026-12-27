@@ -25,7 +25,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Read the real sites
-        run: BODY=1500 npm run check-sites
+        run: npm run check-sites
         continue-on-error: true
       - uses: actions/upload-artifact@v7
         with: { name: site-pages, path: site-pages, retention-days: 7 }
@@ -90,23 +90,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'phone-test-${{ matrix.apk }}', path: phone-test }
-      - name: Results in the log
-        if: always()
-        run: |
-          cat > show.ts <<'X'
-          import { readFileSync } from 'node:fs';
-          import { visible } from './src/merge.ts';
-          import { sourceById } from './src/sources.ts';
-          const state = JSON.parse(readFileSync('phone-test/state.json', 'utf8'));
-          for (const view of ['open', 'all'] as const) {
-            const list = visible(state, { view, query: '' }, (id) => sourceById(id)?.sector);
-            console.log(`LIST ${view} ${list.length}`);
-            for (const j of list) console.log(`  ${j.sourceId.padEnd(9)} ${j.kind.padEnd(7)} last=${j.lastDate ?? '-'} posted=${j.posted ?? '-'} opens=${j.opens ?? '-'} ref=${j.ref ?? '-'} | ${j.title.slice(0, 200)} | ${j.url}`);
-          }
-          X
-          node show.ts || true
-          command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null 2>&1
-          for f in phone-test/*.png; do echo "SHOT $(basename "$f" .png)"; convert "$f" -resize 400x -quality 60 jpg:- | base64 -w 3000; echo "ENDSHOT"; done
 
   release:
     needs: [check, build, phone-test]

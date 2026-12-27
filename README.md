@@ -14,4 +14,4 @@ To update, install the newer APK over the old one. Saved jobs stay.
 
 - `src/sources.ts` has one entry per site. If a site changes its layout, the app's Alerts screen names it. Fix that entry's `parse` and add the new layout to `tests/sources.test.ts`.
 - `npm run typecheck && npm test` checks the code. `npm run check-sites` reads the real sites and prints what the app would show.
-- Every push to `main` builds the APK, uses it on an Android emulator (`scripts/phone-test.py`), and publishes it as a release if that works.
+- Every push to `main` builds the APK, uses it on an Android emulator (`scripts/phone-test.py`: alerts, background check with the app closed, opening a job), and publishes it as a release if that works. Add `[skip ci]` to a commit message to skip this.

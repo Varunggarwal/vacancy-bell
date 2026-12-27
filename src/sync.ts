@@ -3,28 +3,34 @@ import { notifyAlerts, planReminders } from './notify';
 import { read, request, SOURCES, type Source } from './sources.ts';
 import { load, update, type State } from './store.ts';
 
+const LIMIT_SECONDS = 25;
+
 class SiteError extends Error {
   detail?: string;
-  constructor(message: string, cause?: unknown) {
+  constructor(message: string, detail?: string) {
     super(message);
-    if (cause) this.detail = (cause instanceof Error ? cause.message : String(cause)).slice(0, 200);
+    this.detail = detail?.slice(0, 200) || undefined;
   }
 }
 
-async function get(source: Source): Promise<string> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 25000);
-  try {
-    const { url, headers } = request(source);
-    const res = await fetch(url, { signal: ctl.signal, headers });
-    if (!res.ok) throw new SiteError(`The site answered with error ${res.status}`);
-    return await res.text();
-  } catch (e) {
-    if (e instanceof SiteError) throw e;
-    throw new SiteError(ctl.signal.aborted ? 'The site took too long to answer' : 'The site could not be reached', e);
-  } finally {
-    clearTimeout(timer);
-  }
+/**
+ * Reads one address. XMLHttpRequest is used because its time limit is kept by Android itself. A limit kept with
+ * setTimeout depends on JavaScript timers, which may not run while the app is closed, and then one site that never
+ * answers would hold up the whole background check.
+ */
+function get(source: Source): Promise<string> {
+  const { url, headers } = request(source);
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', url);
+    x.timeout = LIMIT_SECONDS * 1000;
+    for (const [name, value] of Object.entries(headers)) x.setRequestHeader(name, value);
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(x.responseText) : reject(new SiteError(`The site answered with error ${x.status}`)));
+    x.ontimeout = () => reject(new SiteError('The site took too long to answer'));
+    // React Native leaves the technical reason in this private field.
+    x.onerror = () => reject(new SiteError('The site could not be reached', String((x as { _response?: string })._response ?? '')));
+    x.send();
+  });
 }
 
 let running: Promise<State> | undefined;
@@ -37,15 +43,15 @@ export function sync(onStep?: (s: State) => void): Promise<State> {
 
 async function run(onStep?: (s: State) => void): Promise<State> {
   const { settings } = await load();
-  const alerts: Alert[] = [];
   let reached = 0;
   await Promise.all(SOURCES.filter((s) => !settings.off.includes(s.id)).map(async (source) => {
     let next: State;
+    let alerts: Alert[] = [];
     try {
       const found = read(source, await get(source));
       next = await update((s) => {
         const m = merge(s, source, found);
-        alerts.push(...m.alerts);
+        alerts = m.alerts;
         return m.state;
       });
       reached++;
@@ -55,11 +61,11 @@ async function run(onStep?: (s: State) => void): Promise<State> {
       next = await update((s) => ({ ...s, sources: { ...s.sources, [source.id]: { ...s.sources[source.id], error, detail } } }));
     }
     onStep?.(next);
+    // Alerts go out as each site is read, so a slow site never delays the others.
+    if (next.settings.alerts) {
+      await notifyAlerts(source.org, alerts.filter((a) => wanted(a, next)));
+      if (alerts.some((a) => next.saved[a.job.id])) await planReminders(next);
+    }
   }));
-  const state = await update((s) => (reached ? { ...s, checkedAt: new Date().toISOString() } : s));
-  if (state.settings.alerts) {
-    await notifyAlerts(alerts.filter((a) => wanted(a, state)));
-    if (alerts.some((a) => state.saved[a.job.id])) await planReminders(state);
-  }
-  return state;
+  return update((s) => (reached ? { ...s, checkedAt: new Date().toISOString() } : s));
 }

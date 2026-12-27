@@ -11,10 +11,13 @@ export const EVERY_HOURS = 3;
 if (Platform.OS !== 'web') {
   TaskManager.defineTask(TASK, async () => {
     try {
-      await sync();
-      await update((s) => ({ ...s, autoAt: new Date().toISOString() }));
+      console.log('Vacancy Bell: background check started');
+      const s = await sync();
+      await update((x) => ({ ...x, autoAt: new Date().toISOString() }));
+      console.log(`Vacancy Bell: background check finished, ${Object.values(s.sources).filter((x) => !x.error).length} sites read`);
       return BackgroundTask.BackgroundTaskResult.Success;
-    } catch {
+    } catch (e) {
+      console.log(`Vacancy Bell: background check failed, ${e}`);
       return BackgroundTask.BackgroundTaskResult.Failed;
     }
   });

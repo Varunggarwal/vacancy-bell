@@ -41,6 +41,7 @@ test('tells vacancies apart from results and exam notices', () => {
     ['Public notice regarding recruitment to 75 posts of junior auditor group-b', 'vacancy'],
     ['Public notice regarding postponement of competitive examination for the posts of peon', 'exam'],
     ['Walk-in interview for Junior Research Fellowship', 'vacancy'],
+    ['Advt No.ISTRAC:02:2026 dated 27.06.2026 - Download Skill Test Admit Card for shortlisted candidates', 'exam'],
     ['Addendum to the Notice of Grade C Stenographers Examination, 2026', 'update'],
     ['Identity Verification (IV) for the candidates shortlisted in FRTA of MTS', 'result'],
   ];
@@ -106,5 +107,6 @@ test('ISRO, BARC, Punjab and PPSC', () => {
 });
 
 test('a page with nothing recognisable is an error, not an empty list', () => {
+  assert.throws(() => read(src('rbi'), '<html><head><script>window["bobcmn"] = "1";</script></head></html>'), /only to web browsers/);
   assert.throws(() => read(src('sbi'), '<html>maintenance</html>'));
 });

@@ -22,7 +22,7 @@ for (const s of SOURCES) {
   } catch (e) {
     const err = e as Error & { cause?: { code?: string; message?: string } };
     console.log(`\nFAIL  ${s.id}: ${err.message} ${err.cause?.code ?? err.cause?.message ?? ''} (${Date.now() - start} ms)`);
-    if (body) console.log(`      ${body.replace(/\s+/g, ' ').slice(0, 300)}`);
+    if (body) console.log(`      ${body.replace(/\s+/g, ' ').slice(0, Number(process.env.BODY ?? 600))}`);
   }
 }
 console.log(`\n${ok} of ${SOURCES.length} sites read`);

@@ -229,12 +229,15 @@ check(bool(ids), f'Android has the background check scheduled (job {", ".join(id
 for i in ids:
     say('      ' + shell(f'cmd jobscheduler run -f -n androidx.work.systemjobscheduler {PKG} {i}').strip().replace('\n', ' '))
 if ids and forgotten:
-    end = time.time() + 120
+    began = time.time()
     got = []
-    while time.time() < end and not got:
+    while time.time() < began + 240 and not got:
         time.sleep(4)
         got = [a for a in shown_alerts() if a[0] != 'Test alert']
-    time.sleep(4)
+    say(f'      waited {time.time() - began:.0f} s')
+    while time.time() < began + 240 and 'background check finished' not in adb('logcat', '-d', '-s', 'ReactNativeJS'):
+        time.sleep(4)
+    say(f'      background check over after {time.time() - began:.0f} s')
     got = [a for a in shown_alerts() if a[0] != 'Test alert']
     for a in got:
         say(f'      alert: {a[0]} / {a[1][:110]}')
@@ -264,5 +267,10 @@ keep = re.compile(r'ReactNative|vacancybell|TaskService|TaskManager|BackgroundTa
 open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in logcat.splitlines() if keep.search(l))[-400000:])
 crash = re.search(rf'FATAL EXCEPTION[\s\S]{{0,400}}{re.escape(PKG)}[\s\S]{{0,1500}}', logcat)
 check(not crash, 'No crash' + (': ' + crash.group(0)[:900] if crash else ''))
+if problems:
+    say('\nLog around the background check')
+    lines = open(f'{OUT}/logcat.txt').read().splitlines()
+    start = next((i for i, l in enumerate(lines) if 'doWork' in l or 'WM-' in l and 'systemjob' in l.lower()), 0)
+    say('\n'.join(l[:260] for l in lines[start:start + 260]))
 say(f'\n{len(problems)} problems' if problems else '\nEverything worked')
 sys.exit(1 if problems else 0)

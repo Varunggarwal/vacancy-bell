@@ -38,17 +38,21 @@ export async function sendTest() {
 
 const org = (sourceId: string) => sourceById(sourceId)?.org ?? '';
 
-export async function notifyAlerts(alerts: Alert[]) {
+/** Separate alerts per site and check; any more are counted in one line. */
+const EACH = 3;
+
+export async function notifyAlerts(from: string, alerts: Alert[]) {
   if (!native || !alerts.length) return;
   await channels();
+  // The identifier makes a repeat replace the earlier alert instead of stacking up.
   const show = (title: string, body: string, id?: string) =>
-    Notifications.scheduleNotificationAsync({ content: { title, body, data: id ? { id } : {} }, trigger: { channelId: 'jobs' } });
-  for (const { job, reason } of alerts.slice(0, 4)) {
-    const last = job.lastDate ? ` Last date ${longDay(job.lastDate)}.` : '';
-    await show(reason === 'date' ? `${org(job.sourceId)}: last date extended` : `${org(job.sourceId)}: new notice`, `${job.title}.${last}`, job.id);
+    Notifications.scheduleNotificationAsync({ identifier: `new:${id ?? from}`, content: { title, body, data: id ? { id } : {} }, trigger: { channelId: 'jobs' } });
+  for (const { job, reason } of alerts.slice(0, EACH)) {
+    const last = job.lastDate ? `Last date ${longDay(job.lastDate)}. ` : '';
+    await show(reason === 'date' ? `${from}: last date extended` : `${from}: new notice`, last + job.title, job.id);
   }
-  const rest = alerts.length - 4;
-  if (rest > 0) await show(`${rest} more new notices`, 'Open Vacancy Bell to see them.');
+  const rest = alerts.length - EACH;
+  if (rest > 0) await show(`${from}: ${rest} more new notices`, 'Open Vacancy Bell to see them.');
 }
 
 /** Rebuilds all last-date reminders: 9 am three days before, one day before and on the day. */
@@ -66,6 +70,7 @@ export async function planReminders(state: State) {
       if (date.getTime() <= Date.now()) continue;
       const title = before === 0 ? 'Last day to apply' : before === 1 ? 'Applications close tomorrow' : 'Applications close in 3 days';
       await Notifications.scheduleNotificationAsync({
+        identifier: `last:${s.job.id}:${before}`,
         content: { title, body: `${org(s.job.sourceId)}: ${s.job.title}`, data: { id: s.job.id } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: 'deadlines' },
       });

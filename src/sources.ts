@@ -33,8 +33,9 @@ export interface Source {
 /** Sorts a notice by what it is. Results and exam notices mention "recruitment" too, so they go first. */
 export function kindOf(title: string, fallback: Kind = 'update'): Kind {
   const t = title.toLowerCase();
+  if (/admit card|call letter|hall ticket/.test(t)) return 'exam';
   if (/\bresults?\b|\bmerit\b|cut.?off|\bmarks\b|selection panel|select list|wait(ing)? ?list|shortlist|screened.in|selected candidates|response sheet|answer key/.test(t)) return 'result';
-  if (/admit card|call letter|hall ticket|intimation|exam(ination)? (date|schedule)|time slot|skill test|typing test|\bcbt\b|computer based (test|exam)|(document|identity) verification|scrutiny|(?<!walk.in.)interview schedule|for (attending the )?interview|re.?schedul|re-?exam|postpone/.test(t)) return 'exam';
+  if (/intimation|exam(ination)? (date|schedule)|time slot|skill test|typing test|\bcbt\b|computer based (test|exam)|(document|identity) verification|scrutiny|(?<!walk.in.)interview schedule|for (attending the )?interview|re.?schedul|re-?exam|postpone/.test(t)) return 'exam';
   if (/corrigend|addend|extension|extended|clarification|withdr[ae]w|cancel|reduction|important notice|public notice regarding (?!recruitment)|wrongly/.test(t)) return 'update';
   if (/recruit|vacanc|\badvt\b|advertis|inviting|invited?\b|engagement|apprentice|fellowship|walk.in|filling up|\bcen\b/.test(t)) return 'vacancy';
   return fallback;
@@ -216,8 +217,12 @@ export const request = (s: Source) => ({
   headers: { Accept: s.feed ? 'application/json' : 'text/html', 'Cache-Control': 'no-cache', 'User-Agent': 'VacancyBell/1.0 (Android app)' },
 });
 
+/** Pages that ask a visitor to prove they are using a browser. The app does not try to pass these. */
+const BROWSER_CHECK = /bobcmn|\/TSPD\/|_Incapsula_|cf-chl|challenge-platform|g-recaptcha|h-captcha|<title>\s*(Just a moment|Request Rejected|Access Denied)/i;
+
 /** Reads a source's response. An empty page where jobs are always listed counts as a failure, not "no jobs". */
 export function read(source: Source, body: string): Found[] {
+  if (body.length < 60000 && BROWSER_CHECK.test(body)) throw new Error('This site is answering only to web browsers right now. Tap its name to open it');
   const found = source.parse(body);
   if (!found.length && !source.mayBeEmpty) throw new Error('The page layout has changed');
   return found;

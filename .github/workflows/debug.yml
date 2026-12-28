@@ -3,29 +3,21 @@ on: { push: { branches: [debug] } }
 permissions: { contents: read, actions: read }
 concurrency: { group: debug, cancel-in-progress: true }
 jobs:
-  loop:
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { apk: test-phone, rounds: 24 }
-          - { apk: vacancy-bell, rounds: 14 }
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        with: { name: '${{ matrix.apk }}', run-id: 52264265451, github-token: '${{ github.token }}' }
-      - name: Allow hardware acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+        with: { name: phone-test-vacancy-bell, run-id: 52264265451, github-token: '${{ github.token }}', path: got }
+      - run: |
           pip install --break-system-packages -q pillow
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          script: python3 scripts/loop.py ${{ matrix.apk }}.apk ${{ matrix.rounds }}
+          find got -type f -printf '%s %p\n'
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob('got/**/*.png', recursive=True)):
+              try: im = Image.open(f).convert('RGB')
+              except Exception as e: print('BAD', f, e); continue
+              im.thumbnail((420, 940)); b = io.BytesIO(); im.save(b, 'JPEG', quality=60)
+              print('IMG', f.split('/')[-1][:-4], base64.b64encode(b.getvalue()).decode())
+          PY

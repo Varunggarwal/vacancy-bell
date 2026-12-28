@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/download-artifact@v8
-        with: { name: phone-test-vacancy-bell, run-id: 52264265451, github-token: '${{ github.token }}', path: got }
+        with: { name: phone-test-vacancy-bell, run-id: 52269545739, github-token: '${{ github.token }}', path: got }
       - run: |
           pip install --break-system-packages -q pillow
           find got -type f -printf '%s %p\n'
@@ -18,6 +18,6 @@ jobs:
           for f in sorted(glob.glob('got/**/*.png', recursive=True)):
               try: im = Image.open(f).convert('RGB')
               except Exception as e: print('BAD', f, e); continue
-              im.thumbnail((420, 940)); b = io.BytesIO(); im.save(b, 'JPEG', quality=60)
+              im.thumbnail((540, 1200)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               print('IMG', f.split('/')[-1][:-4], base64.b64encode(b.getvalue()).decode())
           PY

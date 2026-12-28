@@ -27,40 +27,26 @@ async function pdf(url: string, tag: string, max = 700) {
     console.log('@@END');
   } catch (e) { console.log(`FAILPDF ${tag} ${url} ${String(e).slice(0, 200)}`); }
 }
-for (const s of SOURCES) {
-  if (['ssc', 'rrb', 'punjab', 'ppsc', 'rbi'].includes(s.id)) continue;
-  let body = '';
-  try {
-    const { url, headers } = request(s);
-    for (let i = 0; i < 6; i++) { try { body = (await get(url, 1, headers)).buf.toString('utf8'); read(s, body); break; } catch (e) { if (i === 5) throw e; await wait(4000); } }
-  } catch (e) { console.log(`FAILSITE ${s.id} ${e}`); continue; }
-  const found = read(s, body);
-  const today = new Date().toISOString().slice(0, 10);
-  const open = found.filter((f) => f.kind === 'vacancy' && (!f.lastDate || f.lastDate >= today)).slice(0, 14);
-  console.log(`##### ${s.id}: ${found.length} found, ${open.length} open`);
-  for (const f of open) {
-    console.log(`ITEM ${s.id} | ${f.title.slice(0, 200)} | ref=${f.ref ?? '-'} last=${f.lastDate ?? '-'} opens=${f.opens ?? '-'} posted=${f.posted ?? '-'} | ${f.url}`);
-    if (s.id === 'ibps') {
-      if (/ibpsreg/.test(f.url)) { try { console.log('   PAGE ' + text(clean((await get(f.url)).buf.toString('utf8'))).slice(0, 700)); } catch (e) { console.log('   PAGE FAIL ' + e); } }
-      continue;
-    }
-    if (s.id === 'sbi') {
-      const card = clean(body).split(/<div\b[^>]*class="[^"]*\bcard\b[^"]*"[^>]*>/i).slice(1).find((c) => text(c).includes(f.ref!));
-      const l = links(card ?? '').filter((x) => isPdf.test(x.href));
-      console.log('   PDFS ' + l.map((x) => x.label.slice(0, 50)).join(' ; '));
-      const a = l.find((x) => /english/i.test(x.label)) ?? l[0];
-      if (a) await pdf(absolute(a.href, s.page), `sbi ${f.ref}`);
-      continue;
-    }
-    if (isPdf.test(f.url)) { await pdf(f.url, `${s.id} ${f.ref ?? ''}`); continue; }
-    try {
-      const h = (await get(f.url)).buf.toString('utf8');
-      const l = links(clean(h)).filter((x) => isPdf.test(x.href));
-      const raw = [...new Set([...h.matchAll(/[^"'\s\\<>()]*\.pdf/gi)].map((m) => m[0]))];
-      console.log(`   LINKS ${l.slice(0, 8).map((x) => `[${x.label.slice(0, 60)}] ${x.href}`).join(' ; ')} RAW ${raw.slice(0, 8).join(' ; ')}`);
-      const pick = l.find((x) => /advert|notif|bilingual/i.test(x.label + x.href)) ?? l[0];
-      const u = pick?.href ?? raw.find((x) => /engl|notif|notice/i.test(x)) ?? raw[0];
-      if (u) await pdf(absolute(u, f.url), `${s.id} ${f.ref ?? ''}`);
-    } catch (e) { console.log(`   FAIL ${e}`); }
-  }
+
+for (const [t, u] of [
+  ['UPSC-CDS2-2026', 'https://upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf'],
+  ['UPSC-NDA2-2026', 'https://www.upsc.gov.in/sites/default/files/Notif-NDA-II-2026-Engl-200526.pdf'],
+  ['RCF-FIN', 'https://www.rcfltd.com/files/DETAILED%20ADVERTISEMENT%20FOR%20OFFICER%20%20FINANCE%20E1%20GRADE%202026.pdf'],
+  ['RCF-OPR', 'https://www.rcfltd.com/files/Final%20Detailed%20Advertisement%20Operator%20BACKLOG%2018_12_2026.pdf'],
+  ['RCF-VAR', 'https://www.rcfltd.com/files/Final%20Detailed%20Advertisement%20direct%20skill%20test%2014122026.pdf'],
+  ['DPA', 'https://www.deendayalport.gov.in/uploads/Detailed_Advertisement_6ff95483cb.pdf'],
+  ['IPPB', 'https://ippbonline.bank.in/documents/20133/133019/1797669188153.pdf'],
+  ['CANARA', 'https://www.canarabank.bank.in/documents/d/guest/io-web-publication-22-12-2026'],
+  ['SAINIK', 'https://www.sainik.bank.in/bank_career_resumes/Junior_Officer_Recruitment_Detalied__Website__Advertiesment.pdf'],
+  ['RRB-ALP', 'https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf'],
+] as [string, string][]) await pdf(u, t, 1100);
+const page = 'https://sbi.bank.in/web/careers/current-openings';
+let body = '';
+for (let i = 0; i < 8 && body.length < 50000; i++) { try { body = (await get(page, 1)).buf.toString('utf8'); } catch { await wait(4000); } }
+for (const card of clean(body).split(/<div\b[^>]*class="[^"]*\bcard\b[^"]*"[^>]*>/i).slice(1)) {
+  const t = text(card);
+  if (!/PO\/2026-27/i.test(t)) continue;
+  const l = links(card).filter((x) => isPdf.test(x.href));
+  console.log('PO CARD ' + t.slice(0, 260) + ' :: ' + l.map((x) => `[${x.label.slice(0, 30)}] ${x.href}`).join(' ; '));
+  for (const x of l.slice(0, 3)) await pdf(absolute(x.href, page), 'SBI-PO-2026', 700);
 }

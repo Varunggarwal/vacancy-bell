@@ -32,6 +32,7 @@ const PRINTED: [string, string, Category, string, string?][] = [
   ['rbi-gradeb', 'General', 'UR', '1996-04-02', '2005-04-01'], ['rbi-assistant', 'Assistant', 'UR', '1998-02-02', '2006-02-01'], ['nabard-a', 'General', 'UR', '1996-12-02', '2005-12-01'], ['nabard-a', 'Security', 'UR', '1986-12-02', '2001-12-01'],
   ['barc-ddfs-2027', 'Doctoral', 'UR', '1999-08-01'],
   ['nsc-2026', 'Agriculture or', 'UR', '2000-01-09', '2009-01-08'], ['nsc-2026', 'Junior Officer', 'UR', '1997-01-09', '2009-01-08'], ['nsc-2026', 'Management Trainee, HR', 'OBC', '1997-01-09'], ['dpa-2026', '(Civil)', 'UR', '1996-12-02'], ['dpa-2026', '(Civil)', 'OBC', '1993-12-02'],
+  ['pb-senior-assistant', 'Senior', 'UR', '1989-01-02', '2008-01-01'], ['pb-clerk', 'Clerk', 'UR', '1989-01-02', '2008-01-01'], ['sainik-bank-2026', 'Junior', 'UR', '1991-12-01', '2004-11-30'],
   ['ssc-cgl', 'CBI', 'UR', '1996-08-02', '2006-08-01'], ['ssc-cgl', 'Sub-Inspector in the Central Bureau', 'UR', '1999-08-02', '2008-08-01'], ['ssc-cpo', 'Fire', 'UR', '1996-08-02', '2008-08-01'], ['ssc-je', 'Telecom', 'UR', '1996-08-02', '2008-08-01'],
   ['ssc-steno', 'Grade C', 'UR', '1996-08-02', '2008-08-01'], ['ssc-steno', 'Grade D', 'UR', '1999-08-02', '2008-08-01'], ['ssc-mts', 'most offices', 'UR', '2000-08-02', '2007-08-01'], ['ssc-mts', 'Havaldar', 'UR', '1998-08-02', '2007-08-01'],
   ['rrb-je', 'Civil', 'UR', '1994-01-02', '2009-01-01'], ['rrb-je', 'Civil', 'OBC', '1991-01-02'], ['rrb-je', 'Civil', 'SC', '1989-01-02'], ['rrb-sm', 'Station', 'OBC', '1991-01-02'], ['rrb-sm', 'Station', 'ST', '1989-01-02'],
@@ -115,9 +116,17 @@ test('Punjab posts: years for people of the state, not added together', () => {
   assert.deepEqual([at(42, { category: 'SC' }), at(43, { category: 'SC' }), at(40, { category: 'SC', state: 'Haryana' })], ['yes', 'no', 'no']);
   assert.deepEqual([at(47, { pwbd: true, category: 'SC' }), at(48, { pwbd: true, category: 'SC' })], ['yes', 'no']);
   assert.deepEqual([at(45, { employer: 'state', employerYears: 1 }), at(42, { gender: 'female', marital: 'widowed' })], ['yes', 'yes']);
+  // Years of military service come off the age, and three more years are allowed.
+  const served = { exServiceman: true, serviceYears: 17 };
+  assert.deepEqual([at(57, served), at(58, served), at(45, { ...served, state: 'Haryana' })], ['yes', 'no', 'no']);
   const police = post('pb-pcs', 'Police');
   assert.equal(age(police, { dob: '1990-01-02', state: 'Punjab', employer: 'state', employerYears: 5 }, 2)?.mark, 'no');
   assert.equal(age(police, { dob: '1994-01-02', state: 'Punjab', category: 'OBC' }, 2)?.mark, 'yes');
+});
+
+test('the age line says whether the day has passed', () => {
+  assert.match(age(post('nabard-a', 'General'), {})?.text ?? '', /^You were 24 years 6 months on 1 Dec 2026\./);
+  assert.match(age(post('upsc-cse', 'Civil'), {}, 1)?.text ?? '', /^You will be 25 years 2 months on 1 Aug 2027\./);
 });
 
 test('category years count only where seats are reserved', () => {
@@ -258,6 +267,21 @@ test('persons with disability are told to check the types a post is open to', ()
   assert.deepEqual(said('ibps-po', 'Probationary', { pwbd: true }), ['note']);
   assert.deepEqual(said('rrb-alp', 'Loco', { pwbd: true }), ['no']);
   assert.deepEqual(said('ibps-po', 'Probationary', {}), []);
+});
+
+test('what ex-servicemen need instead', () => {
+  const served = { dob: '1983-05-10', exServiceman: true, serviceYears: 16 };
+  const school = { ...served, class12: 'no' as const, education: [] };
+  assert.equal(checkPost(post('rbi-assistant', 'Assistant'), person(school), { today, book }).checks.find((c) => c.label === 'Education')?.mark, 'yes');
+  assert.equal(checkPost(post('rbi-assistant', 'Assistant'), person({ ...school, serviceYears: 14 }), { today, book }).checks.find((c) => c.label === 'Education')?.mark, 'no');
+  // Sainik bank: up to 45 years old and 50% marks, however long the service was.
+  const bank = post('sainik-bank-2026', 'Junior');
+  const half = { education: [{ ...degree, pct: 52 }] };
+  const marks = (x: Partial<Profile>) => { const f = checkPost(bank, person({ ...half, ...x }), { today, book }); return ['Age', 'Education'].map((l) => f.checks.find((c) => c.label === l)?.mark); };
+  assert.deepEqual(marks({}), ['yes', 'no']);
+  assert.deepEqual(marks(served), ['yes', 'yes']);
+  assert.deepEqual(marks({ ...served, serviceYears: undefined })[1], 'yes');
+  assert.deepEqual(marks({ ...served, dob: '1981-11-30' }), ['no', 'yes']);
 });
 
 test('experience', () => {

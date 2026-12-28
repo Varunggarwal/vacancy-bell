@@ -43,6 +43,12 @@ test('titles as the sites write them find their rules', () => {
   assert.equal(find('sbi', 'RECRUITMENT OF PROBATIONARY OFFICERS', { ref: 'CRPD/PO/2027-28/07' }), 'sbi-po');
   assert.equal(find('barc', 'Bhabha Atomic Research Centre (BARC) Training Schools Invite Engineering Graduates and Science Postgraduates'), 'barc-oces-2027');
   assert.equal(find('isro', "Recruitment to the post of Scientist / Engineer 'SC'", { ref: 'LPSC/03/2026' }), undefined);
+  assert.equal(find('punjab', 'PSSSB Advertisement No. 06 of 2027 for the post of Senior Assistant'), 'pb-senior-assistant');
+  assert.equal(find('punjab', 'Subordinate Services Selection Board Punjab: Clerk, Advt. No. 04/2027'), 'pb-clerk');
+  // Legal, accounts and IT clerks need their own degrees.
+  assert.equal(find('punjab', 'PSSSB Advt. No. 12/2026, Clerk (Legal)'), undefined);
+  assert.equal(find('punjab', 'PSSSB Advt. No. 12/2026, Clerk (I.T.)'), undefined);
+  assert.equal(find('punjab', 'PSSSB Advt. No. 12/2026, Clerk Accounts'), undefined);
 });
 
 test('last dates come from the site, then the notice, then the checked rules', () => {

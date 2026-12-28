@@ -19,16 +19,17 @@
   "rcf": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"after": 3}},
   "barc": {"obc": 3, "scst": 5, "pwbd": "ask"},
   "isro": {"pwbd": 10, "exsm": {"after": 3}, "govt": {"who": ["central", "railway"], "years": 3, "add": 5, "maybe": "Serving central government civilian employees can get age relaxation under government orders. Check how many years before you apply."}},
-  "punjab": {"obc": 5, "scst": 5, "pwbd": 10, "alone": true, "exsm": {"after": 0, "alone": true}, "state": "Punjab", "govt": {"who": ["central", "railway", "state", "psu"], "years": 0, "upto": [45, 45, 45]}, "widow": [40, 42, 42]},
-  "pcs": {"obc": 5, "scst": 5, "pwbd": 10, "alone": true, "exsm": {"after": 0, "alone": true}, "state": "Punjab", "govt": {"who": ["central", "railway", "state", "psu"], "years": 0, "upto": [45, 45, 45]}, "widow": [42, 42, 42]},
+  "punjab": {"obc": 5, "scst": 5, "pwbd": 10, "alone": true, "exsm": {"after": 3, "alone": true}, "state": "Punjab", "govt": {"who": ["central", "railway", "state", "psu"], "years": 0, "upto": [45, 45, 45]}, "widow": [40, 42, 42]},
+  "pcs": {"obc": 5, "scst": 5, "pwbd": 10, "alone": true, "exsm": {"after": 3, "alone": true}, "state": "Punjab", "govt": {"who": ["central", "railway", "state", "psu"], "years": 0, "upto": [45, 45, 45]}, "widow": [42, 42, 42]},
   "rcfop": {"obc": 3, "scst": 5, "pwbd": "ask", "exsm": {"flat": 5}},
   "ese": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"flat": 5, "service": 5}, "govt": {"who": ["central", "railway"], "years": 3, "add": 5, "maybe": "Regular staff of CPWD, MES, Telecom, Border Roads, Central Water Commission and other offices named in the notice can apply up to 5 years later, for posts in their own department."}},
   "geo": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"flat": 5, "service": 5}, "govt": {"who": ["central", "railway"], "years": 3, "add": 5, "maybe": "Staff of the Geological Survey of India and the Central Ground Water Board can apply up to 5 years later, for posts in their own department."}},
   "goi": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"after": 3}},
   "delhipolice": {"obc": 3, "scst": 5, "exsm": {"after": 3}, "widow": [35, 35, 40]},
-  "pbpolice": {"obc": 5, "scst": 5, "state": "Punjab"},
+  "pbpolice": {"obc": 5, "scst": 5, "exsm": {"after": 3, "alone": true}, "state": "Punjab"},
   "nsc": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"after": 3, "cap": 56}},
-  "port": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"flat": 5, "service": 5}, "govt": {"who": ["central", "psu"], "years": 0, "upto": [55, 55, 55], "maybe": "People who already work for a Major Port Authority can apply up to age 55."}}
+  "port": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"flat": 5, "service": 5}, "govt": {"who": ["central", "psu"], "years": 0, "upto": [55, 55, 55], "maybe": "People who already work for a Major Port Authority can apply up to age 55."}},
+  "sainik": {"exsm": {"flat": 10}}
 },
 "rules": [
 {"id": "upsc-cse", "src": ["upsc-exam"], "org": "UPSC", "name": "Civil Services Examination (IAS, IPS, IFS and others)", "type": "exam", "year": 2026, "read": "notice",
@@ -756,13 +757,18 @@
      {"is": "note", "label": "Higher degrees", "text": "The age limit is 32 with an M.Phil and 34 with a Ph.D."},
      {"is": "note", "label": "Research", "text": "Years of research or teaching after the master’s raise the age limit by up to 3 years."}]}
  ]},
-{"id": "rbi-assistant", "src": ["rbi"], "org": "RBI", "name": "RBI Assistant", "type": "exam", "year": 2026, "read": "report",
+{"id": "rbi-assistant", "src": ["rbi"], "org": "RBI", "name": "RBI Assistant (650 posts)", "type": "exam", "year": 2026, "read": "copy",
  "link": "https://opportunities.rbi.org.in/Scripts/Vacancies.aspx", "opens": "2026-02-16", "last": "2026-03-08",
  "match": "\\bassistants?\\b(?! manager)",
  "posts": [
   {"name": "Assistant", "age": {"min": 20, "max": 28, "on": "2026-02-01", "relax": "rbiclerk"},
-   "edu": {"any": [{"level": "degree", "min": 50, "minR": 0, "say": "a degree in any subject with 50%"}], "by": "2026-02-01"},
-   "needs": [{"is": "locallang"}]}
+   "edu": {"any": [
+     {"level": "degree", "min": 50, "minR": 0, "say": "a degree in any subject with 50%"},
+     {"level": "x", "exsm": 15, "say": "Class 10 with 15 years of military service"}], "by": "2026-02-01"},
+   "needs": [
+     {"is": "locallang"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use a word processor on a computer."},
+     {"is": "note", "label": "RBI experience", "text": "People who have worked at RBI get as many years more as they worked there, up to 3."}]}
  ]},
 {"id": "nabard-a", "src": ["ibps"], "org": "NABARD", "name": "NABARD Assistant Manager (Grade A)", "type": "exam", "year": 2026, "read": "copy",
  "link": "https://www.nabard.org/auth/writereaddata/CareerNotices/2144954755Final%20Advertisement%20Grade%20A%20-%202026.pdf", "opens": "2026-12-23", "last": "2027-01-11",
@@ -892,6 +898,7 @@
      {"level": "pg", "course": ["mba"], "in": ["finance"], "min": 60, "minR": 55, "minRFor": ["SC"], "with": [{"level": "degree", "course": ["bcom", "bba"], "say": "a full-time B.Com, BBA, BMS or BAF"}], "say": "a full-time B.Com or BBA and a 2-year full-time MBA in finance with 60%"}], "by": "2025-02-01"},
    "needs": [
      {"is": "exp", "kinds": ["finance"], "years": 2, "text": "2 years of executive work in accounts and finance after your qualification, counted on 1 Feb 2025"},
+     {"is": "note", "label": "Cut-off date", "text": "The notice counts age, qualification and experience on 1 Feb 2025, almost two years ago."},
      {"is": "note", "label": "M.Com", "text": "An M.Com does not count for this post."},
      {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get 5 more years of age."}]}
  ]},
@@ -1021,24 +1028,29 @@
    "edu": {"any": [
      {"level": "degree", "course": ["btech"], "in": ["cse", "it"], "say": "a B.E. or B.Tech in computer science or IT"},
      {"level": "pg", "course": ["mca"], "say": "MCA"}]},
-   "needs": [{"is": "exp", "kinds": ["it", "bank"], "years": 15, "text": "15 years in banking IT, with 7 in senior posts"}]},
+   "needs": [
+     {"is": "exp", "kinds": ["it", "bank"], "years": 15, "text": "15 years in banking IT, with 7 in senior posts"},
+     {"is": "note", "label": "Contract", "text": "This is a 3-year contract."}]},
   {"name": "Internal Ombudsman", "age": {"max": 65, "on": "2026-11-01"},
    "edu": {"any": [{"level": "degree", "say": "a degree in any subject"}]},
    "needs": [
      {"is": "exp", "kinds": ["bank", "finance"], "years": 7, "text": "7 years in banking, finance, regulation or consumer protection"},
-     {"is": "ask", "label": "Seniority", "text": "This post is for retired or serving senior officers. The notice sets the rank."}]}
+     {"is": "ask", "label": "Seniority", "text": "This post is for retired or serving senior officers. The notice sets the rank."},
+     {"is": "note", "label": "Contract", "text": "This is a 3-year contract."}]}
  ]},
 {"id": "sainik-bank-2026", "src": ["ibps"], "org": "Sainik Sahakari Bank, Satara", "name": "Col. R.D. Nikam Sainik Sahakari Bank: Junior Officer (43 posts)", "type": "notice", "read": "report",
  "link": "https://www.sainik.bank.in/bank_career_resumes/Junior_Officer_Recruitment_Detalied__Website__Advertiesment.pdf", "opens": "2026-12-12", "last": "2026-12-31",
  "match": "crnssbl|sainik sahakari",
  "posts": [
-  {"name": "Junior Officer (Clerical Grade)", "age": {"min": 22, "max": 35, "on": "2026-11-30"},
-   "edu": {"any": [{"level": "degree", "min": 55, "say": "a degree in any subject with 55%"}]},
+  {"name": "Junior Officer (Clerical Grade)", "age": {"min": 22, "max": 35, "on": "2026-11-30", "relax": "sainik"},
+   "edu": {"any": [
+     {"level": "degree", "min": 55, "say": "a degree in any subject with 55%"},
+     {"level": "degree", "min": 50, "exsm": 0, "say": "a degree in any subject with 50% for ex-servicemen"}]},
    "needs": [
      {"is": "lang", "of": ["Marathi", "Hindi", "English"], "text": "You must know Marathi, Hindi and English."},
      {"is": "computer", "text": "You need MS-CIT or an equal computer certificate."},
      {"is": "typing", "en": 40, "text": "It needs 30 words a minute in Marathi and 40 in English."},
-     {"is": "note", "label": "Ex-servicemen", "text": "They can be up to 45 years old and need 50%."},
+     {"is": "note", "label": "Driving licence", "text": "You need a two-wheeler driving licence before you join."},
      {"is": "note", "label": "Employer", "text": "This is a cooperative bank and not a government bank."}]}
  ]},
 {"id": "barc-oces-2027", "src": ["barc"], "org": "BARC", "name": "BARC Scientific Officer training (OCES and DGFS)", "type": "exam", "year": 2027, "read": "notice",
@@ -1211,16 +1223,28 @@
      {"is": "note", "label": "Final year", "text": "You can take the first stage while still studying, but must have the degree before the main exam."},
      {"is": "note", "label": "Physical test", "text": "Men run 1.6 km in 7 and a half minutes. Women run 800 m in 4 minutes 45 seconds. There are jumps and other events too."}]}
  ]},
-{"id": "pb-clerk", "src": ["punjab"], "org": "PSSSB", "name": "Punjab Senior Assistant and Clerk (PSSSB)", "type": "exam", "year": 2026, "read": "report",
+{"id": "pb-senior-assistant", "src": ["punjab"], "org": "PSSSB", "name": "Punjab Senior Assistant (PSSSB)", "type": "exam", "year": 2026, "read": "copy",
  "link": "https://sssb.punjab.gov.in/", "opens": "2026-03-07", "last": "2026-03-28",
- "match": "(?=.*(psssb|subordinate services))(?=.*(clerk|senior assistant))",
+ "match": "(?=.*(psssb|subordinate services))(?=.*senior assistant)",
  "posts": [
-  {"name": "Senior Assistant or Clerk", "age": {"min": 18, "max": 37, "on": "2026-01-01", "relax": "punjab"},
+  {"name": "Senior Assistant", "age": {"min": 18, "max": 37, "on": "2026-01-01", "relax": "punjab"},
    "edu": {"any": [{"level": "degree", "say": "a degree in any subject"}], "by": "2026-03-28"},
    "needs": [
      {"is": "punjabi10"},
      {"is": "computer", "text": "You need a 120-hour computer course or DOEACC ‘O’ level."},
      {"is": "typing", "en": 30, "text": "The typing test needs 30 words a minute in English and in Punjabi."}]}
+ ]},
+{"id": "pb-clerk", "src": ["punjab"], "org": "PSSSB", "name": "Punjab Clerk (PSSSB)", "type": "exam", "year": 2026, "read": "report",
+ "link": "https://sssb.punjab.gov.in/", "opens": "2026-02-14", "last": "2026-03-06",
+ "match": "(?=.*(psssb|subordinate services))(?=.*clerk)(?!.*(legal|account|\\bi\\.? ?t\\.?\\b))",
+ "posts": [
+  {"name": "Clerk (Common Cadre) (531 posts)", "age": {"min": 18, "max": 37, "on": "2026-01-01", "relax": "punjab"},
+   "edu": {"any": [{"level": "degree", "say": "a degree in any subject"}], "by": "2026-03-06"},
+   "needs": [
+     {"is": "punjabi10"},
+     {"is": "computer", "text": "You need a 120-hour computer course or DOEACC ‘O’ level."},
+     {"is": "typing", "en": 30, "text": "The typing test needs 30 words a minute in English and in Punjabi."},
+     {"is": "note", "label": "Other clerk posts", "text": "Clerk posts for legal, accounts or IT work need a degree in law, commerce or computers."}]}
  ]}
 ]
 }

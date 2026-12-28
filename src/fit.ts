@@ -48,7 +48,7 @@ export interface EduOption {
   /** Marks needed in Class 12 Maths. */
   maths?: number;
   with?: EduOption[];
-  /** Only for ex-servicemen with at least this many years of service. */
+  /** Only for ex-servicemen, with at least this many years of service. 0 when the notice sets no number. */
   exsm?: number;
   /** Counts, but the person should confirm it in the notice. */
   soft?: string;
@@ -155,7 +155,7 @@ export function cycleOf(rule: Rule, today = toDay(new Date())): Cycle {
   return { shift, state: 'soon', opens: later(rule.opens, shift), last: addYears(rule.last, shift), sure: false };
 }
 
-function checkAge(age: Age, p: Profile, shift: number, book: Pick<Book, 'relax'>): Check {
+function checkAge(age: Age, p: Profile, shift: number, today: string, book: Pick<Book, 'relax'>): Check {
   const label = 'Age';
   if (!p.dob) return { mark: 'ask', label, text: 'Add your date of birth to check this.', field: 'dob' };
   const relax = age.relax ? book.relax[age.relax] ?? {} : {};
@@ -169,13 +169,13 @@ function checkAge(age: Age, p: Profile, shift: number, book: Pick<Book, 'relax'>
   const max = age.by ? age.by[cat] ?? age.by.UR ?? age.by.EWS : age.max;
   const oldest = (years: number) => (age.born ? addYears(later(age.born[0], shift) as string, -(years - (age.max ?? 0))) : addDays(addYears(on, -years), 1));
   const youngest = age.born ? later(age.born[1], shift) as string : age.min !== undefined ? addYears(on, -age.min) : undefined;
-  const you = said(ageOn(p.dob, on));
-  const when = longDay(on);
+  // Notices often count age on a day that has passed.
+  const old = `You ${on < today ? 'were' : on === today ? 'are' : 'will be'} ${said(ageOn(p.dob, on))} on ${longDay(on)}.`;
 
   if (youngest && p.dob > youngest) {
-    return { mark: 'no', label, text: age.on && age.min !== undefined ? `You will be ${you} on ${when}. The minimum is ${age.min}.` : `You must be born on or before ${longDay(youngest)}.` };
+    return { mark: 'no', label, text: age.on && age.min !== undefined ? `${old} The minimum is ${age.min}.` : `You must be born on or before ${longDay(youngest)}.` };
   }
-  if (max === undefined && !age.born) return { mark: 'yes', label, text: age.min !== undefined ? `You will be ${you} on ${when}. The minimum is ${age.min} and no upper limit is given.` : 'No age limit is given.' };
+  if (max === undefined && !age.born) return { mark: 'yes', label, text: age.min !== undefined ? `${old} The minimum is ${age.min} and no upper limit is given.` : 'No age limit is given.' };
 
   // Each way this person could qualify, from the plain limit to the most generous relaxation.
   const base = age.born && age.max === undefined ? 0 : max as number;
@@ -190,7 +190,7 @@ function checkAge(age: Age, p: Profile, shift: number, book: Pick<Book, 'relax'>
     }
   }
   const ex = relax.exsm;
-  if (ex && p.exServiceman) {
+  if (ex && p.exServiceman && local) {
     if (p.serviceYears === undefined) ask ??= { mark: 'ask', label, text: 'Add your years of military service to check this.', field: 'service' };
     else if (ex.after !== undefined) ways.push({ limit: base + ex.after + (ex.alone ? 0 : catYears), off: p.serviceYears, cap: ex.cap, why: `${p.serviceYears} years of service taken off your age, and ${ex.after + (ex.alone ? 0 : catYears)} years more` });
     else if (ex.flat && p.serviceYears >= (ex.service ?? 0)) ways.push({ limit: base + ex.flat + (ex.alone ? 0 : catYears), why: `${ex.flat + (ex.alone ? 0 : catYears)} years more for ex-servicemen` });
@@ -208,15 +208,15 @@ function checkAge(age: Age, p: Profile, shift: number, book: Pick<Book, 'relax'>
   };
   const way = ways.find(fits);
   const range = age.min !== undefined ? `${age.min} to ${max}` : `up to ${max}`;
-  if (way?.maybe) return { mark: 'ask', label, text: `You will be ${you} on ${when}. The limit is ${max}. ${way.maybe}` };
+  if (way?.maybe) return { mark: 'ask', label, text: `${old} The limit is ${max}. ${way.maybe}` };
   if (way) {
     if (age.born && age.max === undefined) return { mark: 'yes', label, text: `Your date of birth is within the allowed dates${way.why ? `, with ${way.why}` : ''}.` };
-    return { mark: 'yes', label, text: way.why ? `You will be ${you} on ${when}. Your limit is ${way.limit} (${way.why}).` : `You will be ${you} on ${when}. The limit is ${range}.` };
+    return { mark: 'yes', label, text: way.why ? `${old} Your limit is ${way.limit} (${way.why}).` : `${old} The limit is ${range}.` };
   }
   if (ask) return ask;
   const best = ways[ways.length - 1];
   if (age.born && age.max === undefined) return { mark: 'no', label, text: `You must be born on or after ${longDay(oldest(best.limit))}.` };
-  return { mark: 'no', label, text: `You will be ${you} on ${when}. ${best.why ? `Your limit is ${best.limit} (${best.why}).` : `The upper limit is ${max}.`}` };
+  return { mark: 'no', label, text: `${old} ${best.why ? `Your limit is ${best.limit} (${best.why}).` : `The upper limit is ${max}.`}` };
 }
 
 interface Hit { mark: 'yes' | 'ask' | 'no'; text: string; field?: string; near: number }
@@ -294,7 +294,7 @@ const better = (a: Hit, b: Hit) => (ORDER[b.mark] - ORDER[a.mark] || b.near - a.
 
 function option(o: EduOption, p: Profile, edu: Edu, shift: number, today: string): Hit {
   let hit: Hit;
-  if (o.exsm !== undefined) {
+  if (o.exsm) {
     if (p.serviceYears === undefined) return { mark: 'ask', text: 'Add your years of military service to check this.', field: 'service', near: 1 };
     if (p.serviceYears < o.exsm) return { mark: 'no', text: `This needs ${o.say}.`, near: 1 };
   }
@@ -477,7 +477,7 @@ export function checkPost(post: Post, p: Profile, ctx: Context): PostResult {
   const shift = ctx.shift ?? 0;
   const today = ctx.today ?? toDay(new Date());
   const checks: Check[] = [];
-  if (post.age) checks.push(checkAge(post.age, p, shift, ctx.book));
+  if (post.age) checks.push(checkAge(post.age, p, shift, today, ctx.book));
   // When the notice sets no date for the qualification, it must be complete by the last date to apply.
   if (post.edu) checks.push(checkEdu(post.edu.by || post.edu.final || !ctx.last ? post.edu : { ...post.edu, by: addYears(ctx.last, -shift) }, p, shift, today));
   for (const n of post.needs ?? []) {

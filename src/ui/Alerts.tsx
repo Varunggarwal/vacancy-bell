@@ -4,12 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EVERY_HOURS } from '../background';
 import { moment } from '../dates.ts';
 import { sendTest } from '../notify';
+import { isReady } from '../profile.ts';
 import { BROWSER_ONLY, SOURCES, type Kind } from '../sources.ts';
 import type { Settings, State } from '../store.ts';
 import { Button, Icon, Section } from './parts';
 import { C, F, T } from './theme';
 
-export const PRIVACY = 'Vacancy Bell has no account, no ads and no tracking. Your saved jobs, keywords and settings stay on this phone and are deleted when you uninstall the app. To look for jobs, your phone connects straight to the official sites listed above, and those sites can see your internet address as they would if you opened them in a browser.';
+export const PRIVACY = 'Vacancy Bell has no account, no ads and no tracking. Your personal details, saved jobs, keywords and settings stay on this phone and are deleted when you uninstall the app. They are never sent anywhere: the phone itself compares them with the rules of each post. To look for jobs, your phone connects straight to the official sites listed above, and it fetches the list of eligibility rules from the app’s page on GitHub. Those sites can see your internet address, as they would if you opened them in a browser.';
 
 const KINDS: [Kind, string][] = [['vacancy', 'New vacancies'], ['update', 'Corrections and extensions'], ['exam', 'Exam dates, admit cards and interviews'], ['result', 'Results and shortlists']];
 
@@ -52,7 +53,7 @@ function Words({ label, hint, words, onChange }: { label: string; hint: string; 
   );
 }
 
-export function Alerts({ state, blocked, onAlerts, onSettings }: { state: State; blocked: boolean; onAlerts: (on: boolean) => void; onSettings: (p: Partial<Settings>) => void }) {
+export function Alerts({ state, blocked, onAlerts, onSettings, onDetails }: { state: State; blocked: boolean; onAlerts: (on: boolean) => void; onSettings: (p: Partial<Settings>) => void; onDetails: () => void }) {
   const { settings } = state;
   const { top } = useSafeAreaInsets();
   const flip = <X,>(list: X[], x: X) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
@@ -66,6 +67,7 @@ export function Alerts({ state, blocked, onAlerts, onSettings }: { state: State;
         {settings.alerts ? (
           <>
             {KINDS.map(([k, label]) => <Toggle key={k} label={label} on={settings.kinds.includes(k)} onChange={() => onSettings({ kinds: flip(settings.kinds, k) })} />)}
+            <Toggle label="Only vacancies that may suit me" note={isReady(state.profile) ? 'Skips a vacancy when your age, education or another detail rules it out. Notices the app cannot read still alert you.' : 'This needs your details first.'} on={!!settings.fit} onChange={(fit) => (isReady(state.profile) ? onSettings({ fit }) : onDetails())} />
             <View style={{ gap: 10, marginTop: 10 }}>
               <Text style={T.small}>
                 {state.autoAt ? `Last automatic check: ${moment(state.autoAt)}.` : `No automatic check yet. The first one runs about ${EVERY_HOURS} hours after you turn alerts on.`} If automatic checks stop, set battery use for this app to Unrestricted in Android settings.

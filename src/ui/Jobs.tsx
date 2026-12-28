@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { Book } from '../fit.ts';
 import { isNew, visible, type View as ListView } from '../merge.ts';
+import { isReady } from '../profile.ts';
 import { BROWSER_ONLY, SECTORS, SOURCES, sourceById, type Sector } from '../sources.ts';
 import type { State } from '../store.ts';
+import { factsOf, fitOf, shown } from '../suggest.ts';
 import { Button, Chip, Empty, Icon, JobRow } from './parts';
 import { C, F, T } from './theme';
 
@@ -15,11 +18,14 @@ function ago(iso?: string): string {
   return h < 24 ? `Checked ${h} hr ago` : `Checked ${Math.floor(h / 24)} days ago`;
 }
 
-export function Jobs({ state, busy, onRefresh, onOpen, onSources }: { state: State; busy: boolean; onRefresh: () => void; onOpen: (id: string) => void; onSources: () => void }) {
+export function Jobs({ state, book, busy, onRefresh, onOpen, onSources, onDetails }: { state: State; book: Book; busy: boolean; onRefresh: () => void; onOpen: (id: string) => void; onSources: () => void; onDetails: () => void }) {
   const [view, setView] = useState<ListView>('open');
   const [sector, setSector] = useState<Sector>();
   const [query, setQuery] = useState('');
-  const jobs = useMemo(() => visible(state, { view, sector, query }, (id) => sourceById(id)?.sector), [state, view, sector, query]);
+  // A last date found in the notice or in the checked rules counts like one from the site.
+  const known = useMemo(() => new Map(state.jobs.map((j) => [j.id, factsOf(j, state, book)])), [state, book]);
+  const jobs = useMemo(() => visible({ ...state, jobs: state.jobs.map((j) => shown(j, known.get(j.id)!)) }, { view, sector, query }, (id) => sourceById(id)?.sector), [state, known, view, sector, query]);
+  const fits = useMemo(() => new Map(jobs.map((j) => [j.id, j.kind === 'vacancy' ? fitOf(known.get(j.id)!, state.profile, book)?.verdict : undefined])), [jobs, known, state.profile, book]);
   const failed = SOURCES.filter((x) => {
     const error = state.sources[x.id]?.error;
     return !state.settings.off.includes(x.id) && error && error !== BROWSER_ONLY;
@@ -62,13 +68,24 @@ export function Jobs({ state, busy, onRefresh, onOpen, onSources }: { state: Sta
         keyExtractor={(j) => j.id}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={busy} onRefresh={onRefresh} colors={[C.stamp]} />}
-        ListHeaderComponent={failed.length ? (
-          <Pressable onPress={onSources} accessibilityRole="button" style={s.warn}>
-            <Icon name="alert-circle" size={18} />
-            <Text style={[T.small, { flex: 1, color: C.ink }]}>{failed.length === 1 ? `${failed[0].name} could not be checked.` : `${failed.length} sites could not be checked.`} Tap to see why.</Text>
-          </Pressable>
-        ) : undefined}
-        renderItem={({ item }) => <JobRow job={item} day={state.saved[item.id]?.myDate} saved={!!state.saved[item.id]} isNew={isNew(item)} onPress={() => onOpen(item.id)} />}
+        ListHeaderComponent={
+          <>
+            {isReady(state.profile) ? null : (
+              <Pressable onPress={onDetails} accessibilityRole="button" style={[s.warn, { paddingVertical: 16 }]}>
+                <Icon name="user-check" size={20} color={C.stamp} />
+                <Text style={[T.body, { flex: 1 }]}>Which of these can you apply for? Add your age, education and category, and the app will tell you.</Text>
+                <Icon name="chevron-right" size={18} color={C.soft} />
+              </Pressable>
+            )}
+            {failed.length ? (
+              <Pressable onPress={onSources} accessibilityRole="button" style={s.warn}>
+                <Icon name="alert-circle" size={18} />
+                <Text style={[T.small, { flex: 1, color: C.ink }]}>{failed.length === 1 ? `${failed[0].name} could not be checked.` : `${failed.length} sites could not be checked.`} Tap to see why.</Text>
+              </Pressable>
+            ) : null}
+          </>
+        }
+        renderItem={({ item }) => <JobRow job={item} day={state.saved[item.id]?.myDate} saved={!!state.saved[item.id]} isNew={isNew(item)} fit={fits.get(item.id)} onPress={() => onOpen(item.id)} />}
         ListEmptyComponent={busy ? (
           <Empty title="Checking official sites" note="The first check takes up to half a minute." />
         ) : state.jobs.length ? (

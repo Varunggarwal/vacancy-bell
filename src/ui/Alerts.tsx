@@ -17,10 +17,10 @@ const KINDS: [Kind, string][] = [['vacancy', 'New vacancies'], ['update', 'Corre
 function Toggle({ label, note, bad, on, onChange }: { label: string; note?: string; bad?: boolean; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <View style={s.toggle}>
-      <View style={{ flex: 1 }}>
+      <Pressable onPress={() => onChange(!on)} accessible={false} style={{ flex: 1 }}>
         <Text style={T.body}>{label}</Text>
         {note ? <Text style={[T.small, bad && { color: C.red }]}>{note}</Text> : null}
-      </View>
+      </Pressable>
       <Switch value={on} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: C.stamp, false: C.rule }} thumbColor={C.sheet} />
     </View>
   );

@@ -204,7 +204,14 @@ shell('logcat -c')
 time.sleep(15)
 
 launch()
-check(bool(wait('Turn on alerts', 60)), 'The app opens on the welcome screen')
+if not wait('Turn on alerts', 60):
+    check(False, 'The app opens on the welcome screen')
+    shot('01-did-not-open')
+    for l in adb('logcat', '-d', timeout=120).splitlines():
+        if re.search(r'ReactNativeJS|AndroidRuntime|FATAL|DEBUG +:|SoLoader|hermes', l):
+            say('      ' + l[:400])
+    sys.exit(1)
+check(True, 'The app opens on the welcome screen')
 shot('01-welcome')
 tap('^Turn on alerts$')
 if tap('^(Allow|While using the app)$', 10):

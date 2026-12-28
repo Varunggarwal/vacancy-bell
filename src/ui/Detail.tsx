@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deadlineText, findDate, longDay, toDay } from '../dates.ts';
+import { isPdf } from '../notice.ts';
 import { sourceById } from '../sources.ts';
 import type { Job, Saved } from '../store.ts';
 import { titleOf, type Facts, type Fit } from '../suggest.ts';
@@ -9,7 +10,7 @@ import { FitPanel } from './Fit';
 import { Button, Icon, KIND_LABEL, Stamp, isUrgent } from './parts';
 import { C, F, T } from './theme';
 
-const FROM = { site: 'Last date to apply, from the official site', notice: 'Last date the app read in the notice. Check it there.', rules: 'Last date to apply, from the notice' };
+const FROM = { site: 'Last date to apply, from the official site', notice: 'Last date the app read in the notice. Check it there.', rules: 'Last date to apply, from the notice', report: 'Last date to apply, from published reports. Check it in the notice.' };
 
 export function Detail({ job, facts: known, fit, ready, saved, alerts, onBack, onSave, onChange, onEdit }: { job: Job; facts: Facts; fit?: Fit; ready: boolean; saved?: Saved; alerts: boolean; onBack: () => void; onSave: () => void; onChange: (s: Saved) => void; onEdit: (field?: string) => void }) {
   const { top } = useSafeAreaInsets();
@@ -17,6 +18,8 @@ export function Detail({ job, facts: known, fit, ready, saved, alerts, onBack, o
   const last = job.lastDate ?? saved?.myDate ?? known.last;
   const opens = job.opens ?? known.opens;
   const title = titleOf(job, known);
+  // IBPS links only to the application form. The checked rules know where the notice itself is.
+  const pdf = job.pdf ?? (known.rule && !known.shift && isPdf(known.rule.link) && known.rule.link !== job.url ? known.rule.link : undefined);
   const [typed, setTyped] = useState('');
   const [bad, setBad] = useState(false);
   const setDate = () => {
@@ -42,7 +45,7 @@ export function Detail({ job, facts: known, fit, ready, saved, alerts, onBack, o
             <Stamp day={last} big />
             <View style={{ flex: 1 }}>
               <Text style={[T.head, isUrgent(last) && { color: C.red }]}>{last ? deadlineText(last) : 'Last date not listed'}</Text>
-              <Text style={T.small}>{!job.lastDate && saved?.myDate ? 'Last date you entered' : known.from ? FROM[known.from] : 'Check the notice for the last date.'}</Text>
+              <Text style={T.small}>{!job.lastDate && saved?.myDate ? 'Last date you entered' : known.from ? FROM[known.from === 'rules' && known.rule?.read === 'report' ? 'report' : known.from] : 'Check the notice for the last date.'}</Text>
             </View>
           </View>
         ) : null}
@@ -58,8 +61,8 @@ export function Detail({ job, facts: known, fit, ready, saved, alerts, onBack, o
               {ready ? null : <Button quiet icon="edit-2" label="Add my details" onPress={() => onEdit()} />}
             </View>
           ) : null}
-        <Button label={job.pdf ? 'Open official page' : 'Open official notice'} icon="external-link" onPress={() => Linking.openURL(job.url).catch(() => Linking.openURL(src?.page ?? job.url))} />
-        {job.pdf ? <Button quiet label="Read the notice (PDF)" icon="file-text" onPress={() => Linking.openURL(job.pdf as string).catch(() => undefined)} /> : null}
+        <Button label={pdf ? 'Open official page' : 'Open official notice'} icon="external-link" onPress={() => Linking.openURL(job.url).catch(() => Linking.openURL(src?.page ?? job.url))} />
+        {pdf ? <Button quiet label="Read the notice (PDF)" icon="file-text" onPress={() => Linking.openURL(pdf).catch(() => undefined)} /> : null}
         <Button quiet label={saved ? 'Remove from saved' : 'Save'} icon="bookmark" onPress={onSave} />
         {saved ? (
           <View style={{ gap: 12 }}>

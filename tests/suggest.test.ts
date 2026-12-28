@@ -117,4 +117,7 @@ test('cryptic titles are replaced by the posts they are about', () => {
   assert.equal(titleOf(advt, factsOf(advt, { reads }, book)), 'Advertisement 01/2027: Junior Scientific Officer (Psychology), Veterinary Officer');
   const cse = job('upsc-exam', 'Civil Services (Preliminary) Examination, 2027', { lastDate: '2027-02-02' });
   assert.equal(titleOf(cse, factsOf(cse, {}, book)), cse.title);
+  // A result keeps its own title and gets no last date from the exam's rules.
+  const result = job('ssc', 'Combined Graduate Level Examination, 2026 - Declaration of Result of Tier-I', { kind: 'result' });
+  assert.deepEqual([titleOf(result, factsOf(result, {}, book)), factsOf(result, {}, book).last], [result.title, undefined]);
 });

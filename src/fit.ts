@@ -46,6 +46,8 @@ export interface EduOption {
   /** Marks needed in Class 12 Maths. */
   maths?: number;
   with?: EduOption[];
+  /** Only for ex-servicemen with at least this many years of service. */
+  exsm?: number;
   /** Counts, but the person should confirm it in the notice. */
   soft?: string;
   say: string;
@@ -286,6 +288,10 @@ const better = (a: Hit, b: Hit) => (ORDER[b.mark] - ORDER[a.mark] || b.near - a.
 
 function option(o: EduOption, p: Profile, edu: Edu, shift: number, today: string): Hit {
   let hit: Hit;
+  if (o.exsm !== undefined) {
+    if (p.serviceYears === undefined) return { mark: 'ask', text: 'Add your years of military service to check this.', field: 'service', near: 1 };
+    if (p.serviceYears < o.exsm) return { mark: 'no', text: `This needs ${o.say}.`, near: 1 };
+  }
   if (o.level === 'x' || o.level === 'xii') hit = school(o, p, edu, shift, today);
   else if (!p.education) hit = { mark: 'ask', text: 'Add your education to check this.', field: 'education', near: 0 };
   else {
@@ -316,10 +322,12 @@ function option(o: EduOption, p: Profile, edu: Edu, shift: number, today: string
 
 function checkEdu(edu: Edu, p: Profile, shift: number, today: string): Check {
   const label = 'Education';
-  const hits = edu.any.map((o) => option(o, p, edu, shift, today));
+  const open = edu.any.filter((o) => o.exsm === undefined || p.exServiceman);
+  if (!open.length) return { mark: 'no', label, text: `This needs ${list(edu.any.map((o) => o.say))}.` };
+  const hits = open.map((o) => option(o, p, edu, shift, today));
   const hit = hits.reduce(better);
   // When nothing comes close, the whole requirement says more than the reason one option failed.
-  const text = hit.mark === 'no' && hit.near < 3 ? `This needs ${list([...new Set(edu.any.map((o) => o.say))])}.` : hit.text;
+  const text = hit.mark === 'no' && hit.near < 3 ? `This needs ${list([...new Set(open.map((o) => o.say))])}.` : hit.text;
   return { mark: hit.mark, label, text, field: hit.field };
 }
 
@@ -465,6 +473,8 @@ export function checkPost(post: Post, p: Profile, ctx: { shift?: number; today?:
     const c = checkNeed(n, p, { shift, today });
     if (c) checks.push(c);
   }
+  // The form only asks whether there is a disability. Notices list the types that each post is open to.
+  if (p.pwbd && !post.needs?.some((n) => n.is === 'nopwbd')) checks.push({ mark: 'note', label: 'Disability', text: 'Each post is open to some types of disability only. Check yours in the notice.' });
   const verdict = checks.some((c) => c.mark === 'no') ? 'no' : checks.some((c) => c.mark === 'ask') ? 'check' : 'yes';
   return { post, verdict, checks };
 }

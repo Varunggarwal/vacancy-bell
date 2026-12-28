@@ -56,7 +56,8 @@ function shiftOf(job: Job, rule: Rule): number {
 }
 
 export function factsOf(job: Job, state: Pick<State, 'reads'>, book: Book): Facts {
-  const rule = ruleFor(job, book);
+  // A result or a correction has the exam's name in it too, but the rules say nothing about it.
+  const rule = job.kind === 'vacancy' ? ruleFor(job, book) : undefined;
   const read = state.reads?.[job.id];
   const shift = rule ? shiftOf(job, rule) : 0;
   const known = rule && shift === 0 ? rule : undefined;
@@ -67,7 +68,7 @@ export function factsOf(job: Job, state: Pick<State, 'reads'>, book: Book): Fact
 /** Sites often title a notice "DPA Recruitment of AEE and ATM" or "Various posts". This says which posts, when that is known. */
 export function titleOf(job: Job, facts: Facts): string {
   const { rule, shift, read } = facts;
-  if (rule && (!shift || job.title.length > 90)) return rule.name;
+  if (rule && ((rule.type === 'notice' && !shift) || job.title.length > 90 || /^(ibps|barc)$/.test(job.sourceId))) return rule.name;
   if (read?.title && read.title.length > job.title.length) return read.title;
   if (read?.posts?.length && !read.loose && /various posts|specialist cadre|\bposts?$/i.test(job.title)) {
     const names = read.posts.map((p) => p.name.replace(/ (?:in|under) (?:the )?[A-Z].*$/, ''));

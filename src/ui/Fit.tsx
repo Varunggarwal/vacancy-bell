@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { daysUntil, longDay } from '../dates.ts';
 import { addYears, whyNot, type Mark, type PostResult, type Rule, type Verdict } from '../fit.ts';
+import { isPdf } from '../notice.ts';
 import type { Fit, Suggestion } from '../suggest.ts';
 import { Button, Icon, Stamp, type IconName } from './parts';
 import { C, F, T } from './theme';
@@ -120,7 +121,7 @@ export function RuleDetail({ item, onBack, onEdit }: { item: Suggestion & { rule
           {facts.map(([k, v]) => (v ? <View key={k} style={s.fact}><Text style={[T.body, { color: C.soft, width: 120 }]}>{k}</Text><Text style={[T.body, { flex: 1 }]}>{v}</Text></View> : null))}
         </View>
         <FitPanel fit={fit} onEdit={onEdit} />
-        <Button label={fit.shift ? 'Open the last notice' : 'Open the notice'} icon="external-link" onPress={() => Linking.openURL(rule.link).catch(() => undefined)} />
+        <Button label={!isPdf(rule.link) ? 'Open the official site' : fit.shift ? 'Open the last notice' : 'Open the notice'} icon="external-link" onPress={() => Linking.openURL(rule.link).catch(() => undefined)} />
         <Text style={T.small}>Vacancy Bell is a private app and does not represent any government body. The official notice decides who can apply.</Text>
       </ScrollView>
     </View>

@@ -95,7 +95,7 @@ export function ForYou({ state, book, reading, onOpen, onEdit, onJobs }: { state
           <Icon name="chevron-right" size={18} color={C.soft} />
         </Pressable>
       ) : null}
-      <Text style={[T.small, { paddingHorizontal: 18, paddingBottom: 28 }]}>This is a guide made from the rules in official notices, last updated on {book.updated.slice(0, 10).split('-').reverse().join('-')}. The official notice always decides. Passing these checks does not mean a job is reserved for you.</Text>
+      <Text style={[T.small, { paddingHorizontal: 18, paddingBottom: 28 }]}>This is a guide, last updated on {book.updated.slice(0, 10).split('-').reverse().join('-')}. Its rules come from official notices, or from published reports where the notice could not be opened. Each job’s page says which. The official notice always decides.</Text>
     </ScrollView>
   );
 }

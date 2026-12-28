@@ -27,30 +27,11 @@ async function page(url: string) { try { return (await get(url)).buf.toString('u
 const isPdf = /\.pdf(\/|\?|$)/i;
 
 
-console.log('##### UPSC list');
-const lists: string[] = [];
-for (const u of ['https://www.upsc.gov.in/exam-notification/', 'https://www.upsc.gov.in/exam-notification/page/2/', 'https://www.upsc.gov.in/exam-notification/page/3/']) {
-  const h = await page(u);
-  const p = [...new Set([...h.matchAll(/[^"'\s\\<>()]*\.pdf/gi)].map((m) => m[0]))];
-  console.log(`LIST ${u} ${h.length} :: ${p.slice(0, 90).join(' ; ')}`);
-  lists.push(...p);
-}
-const wantPdf = (re: RegExp) => [...new Set(lists.filter((x) => re.test(x) && !/hindi|hin/i.test(x)))].map((x) => absolute(x, 'https://www.upsc.gov.in/'));
-for (const [tag, re] of [['UPSC-CSE', /CSP|CSE|IFSP|IFoS/i], ['UPSC-CMS', /CMS/i], ['UPSC-CAPF', /CAPF/i], ['UPSC-IESISS', /IES|ISS/i], ['UPSC-CDS2', /CDSE?-?II/i], ['UPSC-NDA2', /NDA.*II/i], ['UPSC-LDCE', /LDCE|SO-?Steno/i]] as [string, RegExp][]) {
-  const l = wantPdf(re); console.log(`WANT ${tag} :: ${l.join(' ; ')}`);
-  for (const u of l.slice(0, 3)) await pdf(u, tag, 1500);
-}
-await pdf('https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526_0.pdf', 'UPSC-CAL-2027', 200);
+
 for (const [t, u] of [
-  ['ISRO-SC-EMC', 'https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/August/Bilingual_Advertisement_27082026.pdf'],
-  ['ISRO-LPSC', 'https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Sept/03_2026_Detailed_Bilingual29092026.pdf'],
-  ['ISRO-URSC', 'https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Oct/URSClAdvt2410_24102026.pdf'],
-] as [string, string][]) await pdf(u, t, 900);
-console.log('##### others');
-for (const u of ['https://www.nabard.org/careers-notices1.aspx?cid=693&id=26', 'https://www.nabard.org/Careers-Notices.aspx?cid=693&id=26', 'https://www.nabard.org/careers.aspx',
-  'https://bankofmaharashtra.bank.in/current-openings', 'https://www.rcfltd.com/hrrecruitment/recruitment-1', 'https://www.indiaseeds.com/career.html', 'https://www.indiaseeds.com/', 'https://www.deendayalport.gov.in/en/recruitment/', 'https://www.canarabank.bank.in/pages/Recruitment', 'https://canarabank.com/pages/Recruitment',
-  'https://www.ippbonline.bank.in/web/ippb/current-openings', 'https://www.drdo.gov.in/drdo/careers', 'https://www.rbi.org.in/', 'https://indianrailways.gov.in/', 'https://www.rrbcdg.gov.in/', 'https://rpsc.rajasthan.gov.in/', 'https://hpsc.gov.in/', 'https://www.hssc.gov.in/', 'https://sssb.punjab.gov.in/', 'https://ppsc.gov.in/', 'https://ssc.gov.in/', 'https://www.fci.gov.in/', 'https://www.epfindia.gov.in/', 'https://www.licindia.in/', 'https://licindia.in/web/guest/careers', 'https://www.lichousing.com/', 'https://www.aai.aero/en/careers/recruitment', 'https://www.ncs.gov.in/']) {
-  const h = await page(u);
-  const p = links(clean(h)).filter((x) => /\.pdf|advert|notif|recruit/i.test(x.href)).slice(0, 12);
-  console.log(`SITE ${u} ${h.length} :: ${p.map((x) => `[${x.label.slice(0, 80)}] ${absolute(x.href, u)}`).join(' ; ')}`.slice(0, 2600));
-}
+  ['UPSC-CSE-2026', 'https://www.upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf'],
+  ['UPSC-IFOS-2026', 'https://www.upsc.gov.in/uploads/2026/05/Indian-Forest-Service-Preliminary-Examination-2026-through-CSP-Examination-2026-Notice-E.pdf'],
+  ['UPSC-CMS-2026', 'https://upsc.gov.in/uploads/2026/05/Combined-Medical-Services-Examination-2026-Notice-E.pdf'],
+  ['UPSC-CAPF-2026', 'https://upsc.gov.in/uploads/2026/05/Central-Armed-Police-Forces-ACs-Examination-2026-Notice-E.pdf'],
+  ['UPSC-IESISS-2026', 'https://www.upsc.gov.in/uploads/2026/05/Indian-Economic-Service-Indian-Statistical-Service-Examination-2026-Notice-E.pdf'],
+] as [string, string][]) await pdf(u, t, 1400);

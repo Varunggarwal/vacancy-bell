@@ -26,7 +26,9 @@
   "geo": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"flat": 5, "service": 5}, "govt": {"who": ["central", "railway"], "years": 3, "add": 5, "maybe": "Staff of the Geological Survey of India and the Central Ground Water Board can apply up to 5 years later, for posts in their own department."}},
   "goi": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"after": 3}},
   "delhipolice": {"obc": 3, "scst": 5, "exsm": {"after": 3}, "widow": [35, 35, 40]},
-  "pbpolice": {"obc": 5, "scst": 5, "state": "Punjab"}
+  "pbpolice": {"obc": 5, "scst": 5, "state": "Punjab"},
+  "nsc": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"after": 3, "cap": 56}},
+  "port": {"obc": 3, "scst": 5, "pwbd": 10, "exsm": {"flat": 5, "service": 5}, "govt": {"who": ["central", "psu"], "years": 0, "upto": [55, 55, 55], "maybe": "People who already work for a Major Port Authority can apply up to age 55."}}
 },
 "rules": [
 {"id": "upsc-cse", "src": ["upsc-exam"], "org": "UPSC", "name": "Civil Services Examination (IAS, IPS, IFS and others)", "type": "exam", "year": 2026, "read": "notice",
@@ -762,7 +764,7 @@
    "edu": {"any": [{"level": "degree", "min": 50, "minR": 0, "say": "a degree in any subject with 50%"}], "by": "2026-02-01"},
    "needs": [{"is": "locallang"}]}
  ]},
-{"id": "nabard-a", "src": ["ibps"], "org": "NABARD", "name": "NABARD Assistant Manager (Grade A)", "type": "exam", "year": 2026, "read": "report",
+{"id": "nabard-a", "src": ["ibps"], "org": "NABARD", "name": "NABARD Assistant Manager (Grade A)", "type": "exam", "year": 2026, "read": "copy",
  "link": "https://www.nabard.org/auth/writereaddata/CareerNotices/2144954755Final%20Advertisement%20Grade%20A%20-%202026.pdf", "opens": "2026-12-23", "last": "2027-01-11",
  "match": "nabard.*assistant manager",
  "posts": [
@@ -771,57 +773,100 @@
      {"level": "degree", "min": 60, "minR": 55, "say": "a degree in any subject with 60%"},
      {"level": "pg", "min": 55, "minR": 50, "say": "a master’s degree or MBA with 55%"},
      {"level": "prof", "course": ["ca", "cs", "cma"], "say": "CA, CS or CMA"},
-     {"level": "phd", "say": "a Ph.D"}], "by": "2026-12-01"}},
+     {"level": "phd", "say": "a Ph.D"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Computer or IT (25 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer"},
    "edu": {"any": [
      {"level": "degree", "course": ["btech"], "in": ["cse", "it", "ece", "ai", "infosec"], "min": 60, "minR": 55, "say": "a 4-year B.E. or B.Tech in computer science, IT, electronics, data science or AI with 60%"},
      {"level": "pg", "in": ["cse", "csc", "it", "ece", "electronics", "ai", "infosec", "itmgmt"], "min": 55, "minR": 50, "say": "a master’s degree in one of these with 55%"},
-     {"level": "prof", "course": ["blevel"], "say": "a degree with DOEACC ‘B’ level", "soft": "You also need 60% in your degree."}], "by": "2026-12-01"}},
+     {"level": "prof", "course": ["blevel"], "say": "a degree with DOEACC ‘B’ level", "soft": "You also need 60% in your degree."}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Finance (15 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer"},
    "edu": {"any": [
      {"level": "degree", "course": ["bba"], "in": ["finance"], "min": 60, "minR": 55, "say": "a BBA or BMS in finance or banking with 60%"},
      {"level": "pg", "course": ["mba"], "in": ["finance"], "min": 55, "minR": 50, "say": "an MBA in finance with 55%"},
-     {"level": "prof", "course": ["ca", "cma", "cfa"], "say": "CA, CMA, CFA or FRM"}], "by": "2026-12-01"}},
+     {"level": "prof", "course": ["ca", "cma", "cfa"], "say": "CA, CMA, CFA or FRM"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Chartered Accountant (7 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "SC", "ST", "OBC"]},
-   "edu": {"any": [{"level": "prof", "course": ["ca"], "say": "a degree and ICAI membership (CA)"}], "by": "2026-12-01"}},
+   "edu": {"any": [{"level": "prof", "course": ["ca"], "say": "a degree and ICAI membership (CA)"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Company Secretary (3 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "SC"]},
-   "edu": {"any": [{"level": "prof", "course": ["cs"], "say": "a degree and ICSI membership (CS)"}], "by": "2026-12-01"}},
+   "edu": {"any": [{"level": "prof", "course": ["cs"], "say": "a degree and ICSI membership (CS)"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Civil Engineering (4 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "EWS", "SC", "ST"]},
    "edu": {"any": [
      {"level": "degree", "course": ["btech"], "in": ["civil"], "min": 60, "minR": 55, "say": "a degree in civil engineering with 60%"},
-     {"level": "pg", "in": ["civil"], "min": 55, "minR": 50, "say": "a master’s degree in civil or structural engineering with 55%", "minRFor": ["SC", "ST", "PwBD"]}], "by": "2026-12-01"}},
+     {"level": "pg", "in": ["civil"], "min": 55, "minR": 50, "say": "a master’s degree in civil or structural engineering with 55%", "minRFor": ["SC", "ST", "PwBD"]}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Electrical Engineering (2 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "ST"]},
    "edu": {"any": [
      {"level": "degree", "course": ["btech"], "in": ["elec", "eee"], "min": 60, "minR": 55, "minRFor": ["ST", "PwBD"], "say": "a degree in electrical engineering with 60%"},
-     {"level": "pg", "in": ["elec", "eee"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in electrical engineering with 55%"}], "by": "2026-12-01"}},
+     {"level": "pg", "in": ["elec", "eee"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in electrical engineering with 55%"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Agriculture (2 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "ST"]},
    "edu": {"any": [
      {"level": "degree", "course": ["bscagri"], "in": ["agri"], "min": 60, "minR": 55, "minRFor": ["ST", "PwBD"], "say": "a degree in agriculture with 60%"},
-     {"level": "pg", "in": ["agri", "soil"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in agriculture or an allied subject with 55%"}], "by": "2026-12-01"}},
+     {"level": "pg", "in": ["agri", "soil"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in agriculture or an allied subject with 55%"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Plantation and Horticulture (2 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "ST"]},
    "edu": {"any": [
      {"level": "degree", "course": ["bscagri"], "in": ["horti"], "min": 60, "minR": 55, "minRFor": ["ST", "PwBD"], "say": "a degree in horticulture with 60%"},
-     {"level": "pg", "in": ["horti"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in horticulture with 55%"}], "by": "2026-12-01"}},
+     {"level": "pg", "in": ["horti"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in horticulture with 55%"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Agricultural Engineering (1 post)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["SC"]},
    "edu": {"any": [
      {"level": "degree", "course": ["btech"], "in": ["agrieng"], "min": 60, "minR": 55, "minRFor": ["SC", "PwBD"], "say": "a degree in agricultural engineering with 60%"},
      {"level": "pg", "in": ["agrieng"], "min": 55, "minR": 50, "minRFor": ["SC", "PwBD"], "say": "a master’s degree in agricultural engineering with 55%"}], "by": "2026-12-01"},
-   "needs": [{"is": "seats", "of": ["SC"]}]},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "seats", "of": ["SC"]},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Economics (4 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "OBC", "ST"]},
-   "edu": {"any": [{"level": "pg", "in": ["economics", "agrieco"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in economics or agricultural economics with 55%"}], "by": "2026-12-01"}},
+   "edu": {"any": [{"level": "pg", "in": ["economics", "agrieco"], "min": 55, "minR": 50, "minRFor": ["ST", "PwBD"], "say": "a master’s degree in economics or agricultural economics with 55%"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Statistics (3 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "OBC", "SC"]},
    "edu": {"any": [
      {"level": "degree", "in": ["stats"], "min": 60, "minR": 55, "minRFor": ["SC", "PwBD"], "say": "a degree in statistics with 60%"},
-     {"level": "pg", "in": ["stats"], "min": 55, "minR": 50, "minRFor": ["SC", "PwBD"], "say": "a master’s degree in statistics with 55%"}], "by": "2026-12-01"}},
+     {"level": "pg", "in": ["stats"], "min": 55, "minR": 50, "minRFor": ["SC", "PwBD"], "say": "a master’s degree in statistics with 55%"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Climate Finance (2 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR"]},
-   "edu": {"any": [{"level": "pg", "in": ["envsci", "envengg"], "min": 55, "minR": 50, "minRFor": ["PwBD"], "say": "a master’s degree in environmental science, environmental economics, renewable energy, climate change or natural resource management with 55%"}], "by": "2026-12-01"}},
+   "edu": {"any": [{"level": "pg", "in": ["envsci", "envengg"], "min": 55, "minR": 50, "minRFor": ["PwBD"], "say": "a master’s degree in environmental science, environmental economics, renewable energy, climate change or natural resource management with 55%"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Rajbhasha (4 posts)", "age": {"min": 21, "max": 30, "on": "2026-12-01", "relax": "sbiofficer", "seats": ["UR", "OBC"]},
    "edu": {"any": [
      {"level": "degree", "all": ["hindi", "english"], "min": 60, "minR": 55, "minRFor": ["PwBD"], "with": [{"level": "pg", "course": ["diptrans"], "say": "a PG diploma in translation"}], "say": "a degree with Hindi and English and 60%, and a PG diploma in translation"},
      {"level": "pg", "in": ["hindi"], "min": 60, "minR": 55, "minRFor": ["PwBD"], "with": [{"level": "degree", "in": ["english"], "say": "English in the degree for at least 2 years"}], "say": "a master’s degree in Hindi with 60%, and English in the degree"},
-     {"level": "pg", "in": ["english"], "min": 60, "minR": 55, "minRFor": ["PwBD"], "with": [{"level": "degree", "in": ["hindi"], "say": "Hindi in the degree for at least 2 years"}], "say": "a master’s degree in English with 60%, and Hindi in the degree"}], "by": "2026-12-01"}},
+     {"level": "pg", "in": ["english"], "min": 60, "minR": 55, "minRFor": ["PwBD"], "with": [{"level": "degree", "in": ["hindi"], "say": "Hindi in the degree for at least 2 years"}], "say": "a master’s degree in English with 60%, and Hindi in the degree"}], "by": "2026-12-01"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get more years of age. The notice says who counts."}]},
   {"name": "Assistant Manager, Protocol and Security (4 posts)", "age": {"min": 25, "max": 40, "on": "2026-12-01"},
    "needs": [
+     {"is": "citizen"},
      {"is": "exsm", "text": "Only officers with 10 years of commissioned service in the Army, Navy or Air Force can apply."},
      {"is": "note", "label": "Relaxation", "text": "This post has no age relaxation for any category."}]}
  ]},
@@ -895,37 +940,61 @@
      {"is": "exp", "kinds": ["driving"], "years": 2, "text": "2 years of driving heavy vehicles or running a crane of 30 tonnes or more"},
      {"is": "note", "label": "1984 riots", "text": "Children and family members of victims of the 1984 riots get 5 more years of age."}]}
  ]},
-{"id": "nsc-2026", "src": ["ibps"], "org": "National Seeds Corporation", "name": "National Seeds Corporation: Trainees and Junior Officers (177 posts)", "type": "notice", "read": "report",
+{"id": "nsc-2026", "src": ["ibps"], "org": "National Seeds Corporation", "name": "National Seeds Corporation: Trainees and Junior Officers (177 posts)", "type": "notice", "read": "copy",
  "link": "https://www.indiaseeds.com/current-career", "opens": "2026-12-09", "last": "2027-01-08",
  "match": "nsel|national seeds|rectt/2/nsc",
  "posts": [
-  {"name": "Trainee, Agriculture, Marketing or Quality Control (130 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "sbiofficer"},
-   "edu": {"any": [{"level": "degree", "course": ["bscagri"], "in": ["agri"], "min": 60, "say": "a B.Sc in agriculture with 60%"}], "by": "2027-01-08"}},
-  {"name": "Trainee, Accounts (11 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "sbiofficer"},
-   "edu": {"any": [{"level": "degree", "course": ["bcom"], "min": 60, "say": "a B.Com with 60%"}], "by": "2027-01-08"}},
-  {"name": "Management Trainee, Marketing (10 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "sbiofficer"},
+  {"name": "Trainee, Agriculture or Marketing (126 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "nsc"},
+   "edu": {"any": [{"level": "degree", "course": ["bscagri"], "in": ["agri"], "min": 60, "say": "a B.Sc in agriculture with 60%"}], "by": "2027-01-08"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use MS Office."}]},
+  {"name": "Trainee, Quality Control (4 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "officer"},
+   "edu": {"any": [{"level": "degree", "course": ["bscagri"], "in": ["agri"], "min": 60, "say": "a B.Sc in agriculture with 60%"}], "by": "2027-01-08"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use MS Office."}]},
+  {"name": "Trainee, Accounts (11 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "nsc"},
+   "edu": {"any": [{"level": "degree", "course": ["bcom"], "min": 60, "say": "a B.Com with 60%"}], "by": "2027-01-08"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use MS Office."}]},
+  {"name": "Management Trainee, Marketing (10 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "officer"},
    "edu": {"any": [
      {"level": "pg", "course": ["mba"], "in": ["marketing", "agribusiness"], "min": 60, "with": [{"level": "degree", "course": ["bscagri"], "in": ["agri"], "say": "a B.Sc in agriculture"}], "say": "a B.Sc in agriculture and a full-time MBA in marketing or agri-business with 60%"},
-     {"level": "pg", "course": ["mscagri"], "min": 60, "say": "an M.Sc in agriculture with 60%"}], "by": "2027-01-08"}},
-  {"name": "Management Trainee, HR (4 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "sbiofficer"},
-   "edu": {"any": [{"level": "pg", "in": ["hr"], "min": 60, "say": "a 2-year full-time master’s degree or MBA in HR, personnel management or industrial relations with 60%"}], "by": "2027-01-08"}},
-  {"name": "Diploma Trainee, Agricultural Engineering (12 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "sbiofficer"},
-   "edu": {"any": [{"level": "diploma", "in": ["agrieng", "mech"], "min": 55, "say": "a 3-year diploma in agricultural or mechanical engineering with 55%"}], "by": "2027-01-08"}},
-  {"name": "Junior Officer, Official Language (10 posts)", "age": {"min": 18, "max": 30, "on": "2027-01-08", "relax": "sbiofficer"},
+     {"level": "pg", "course": ["mscagri"], "min": 60, "say": "an M.Sc in agriculture with 60%"}], "by": "2027-01-08"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use MS Office."}]},
+  {"name": "Management Trainee, HR (4 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "officer"},
+   "edu": {"any": [{"level": "pg", "in": ["hr"], "min": 60, "say": "a 2-year full-time master’s degree or MBA in HR, personnel management or industrial relations with 60%"}], "by": "2027-01-08"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use MS Office."},
+     {"is": "note", "label": "Reserved seats", "text": "There are no SC or ST seats: 1 is unreserved, 1 is EWS and 2 are OBC."}]},
+  {"name": "Diploma Trainee, Agricultural Engineering (12 posts)", "age": {"min": 18, "max": 27, "on": "2027-01-08", "relax": "nsc"},
+   "edu": {"any": [{"level": "diploma", "in": ["agrieng", "mech"], "min": 55, "say": "a 3-year diploma in agricultural or mechanical engineering with 55%"}], "by": "2027-01-08"},
+   "needs": [
+     {"is": "citizen"},
+     {"is": "note", "label": "Computer", "text": "You must know how to use MS Office."},
+     {"is": "note", "label": "Reserved seats", "text": "There are no ST seats: 6 are unreserved, 1 is EWS, 4 are OBC and 1 is SC."}]},
+  {"name": "Junior Officer, Official Language (10 posts)", "age": {"min": 18, "max": 30, "on": "2027-01-08", "relax": "nsc"},
    "edu": {"any": [{"level": "pg", "in": ["hindi", "english"], "soft": "The notice also sets rules on Hindi and English in your degree.", "say": "a master’s degree with Hindi and English as the notice sets out"}], "by": "2027-01-08"},
-   "needs": [{"is": "exp", "kinds": ["translation"], "years": 2, "text": "2 years of Hindi-English translation work in government, unless you have a diploma in translation", "unless": {"level": "pg", "course": ["diptrans"], "say": "a diploma in translation"}}]}
+   "needs": [
+     {"is": "citizen"},
+     {"is": "exp", "kinds": ["translation"], "years": 2, "text": "2 years of Hindi-English translation work in government, unless you have a diploma in translation", "unless": {"level": "pg", "course": ["diptrans"], "say": "a diploma in translation"}}]}
  ]},
 {"id": "dpa-2026", "src": ["ibps"], "org": "Deendayal Port", "name": "Deendayal Port Authority: Assistant Executive Engineer, Assistant Traffic Manager (5 posts)", "type": "notice", "read": "report",
  "link": "https://www.deendayalport.gov.in/uploads/Detailed_Advertisement_6ff95483cb.pdf", "opens": "2026-12-05", "last": "2027-01-04",
  "match": "dpa |deendayal",
  "posts": [
-  {"name": "Assistant Executive Engineer (Civil) (2 posts)", "age": {"max": 30, "on": "2026-12-01", "relax": "plain", "seats": ["UR", "OBC"]},
+  {"name": "Assistant Executive Engineer (Civil) (2 posts)", "age": {"max": 30, "on": "2026-12-01", "relax": "port", "seats": ["UR", "OBC"]},
    "edu": {"any": [{"level": "degree", "course": ["btech"], "in": ["civil"], "say": "a degree in civil engineering"}]},
    "needs": [{"is": "note", "label": "Experience", "text": "2 years of executive work is preferred, not required."}]},
-  {"name": "Assistant Executive Engineer (Mechanical) (2 posts)", "age": {"max": 30, "on": "2026-12-01", "relax": "plain", "seats": ["UR"]},
+  {"name": "Assistant Executive Engineer (Mechanical) (2 posts)", "age": {"max": 30, "on": "2026-12-01", "relax": "port", "seats": ["UR"]},
    "edu": {"any": [{"level": "degree", "course": ["btech"], "in": ["mech"], "say": "a degree in mechanical engineering"}]},
    "needs": [{"is": "note", "label": "Experience", "text": "2 years of executive work is preferred, not required."}]},
-  {"name": "Assistant Traffic Manager Grade I (1 post)", "age": {"max": 30, "on": "2026-12-01", "relax": "plain"},
+  {"name": "Assistant Traffic Manager Grade I (1 post)", "age": {"max": 30, "on": "2026-12-01", "relax": "port"},
    "edu": {"any": [{"level": "degree", "say": "a degree in any subject"}]},
    "needs": [
      {"is": "seats", "of": ["OBC"]},

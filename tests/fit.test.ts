@@ -31,6 +31,7 @@ const PRINTED: [string, string, Category, string, string?][] = [
   ['ssc-chsl', 'Lower', 'UR', '1999-08-02', '2008-08-01'], ['ssc-cpo', 'Delhi', 'UR', '2001-08-02', '2006-08-01'], ['ssc-je', '(Civil) in CPWD', 'UR', '1994-08-02', '2008-08-01'], ['ssc-gd', 'Constable', 'UR', '2003-01-02', '2008-01-01'],
   ['rbi-gradeb', 'General', 'UR', '1996-04-02', '2005-04-01'], ['rbi-assistant', 'Assistant', 'UR', '1998-02-02', '2006-02-01'], ['nabard-a', 'General', 'UR', '1996-12-02', '2005-12-01'], ['nabard-a', 'Security', 'UR', '1986-12-02', '2001-12-01'],
   ['barc-ddfs-2027', 'Doctoral', 'UR', '1999-08-01'],
+  ['nsc-2026', 'Agriculture or', 'UR', '2000-01-09', '2009-01-08'], ['nsc-2026', 'Junior Officer', 'UR', '1997-01-09', '2009-01-08'], ['nsc-2026', 'Management Trainee, HR', 'OBC', '1997-01-09'], ['dpa-2026', '(Civil)', 'UR', '1996-12-02'], ['dpa-2026', '(Civil)', 'OBC', '1993-12-02'],
   ['ssc-cgl', 'CBI', 'UR', '1996-08-02', '2006-08-01'], ['ssc-cgl', 'Sub-Inspector in the Central Bureau', 'UR', '1999-08-02', '2008-08-01'], ['ssc-cpo', 'Fire', 'UR', '1996-08-02', '2008-08-01'], ['ssc-je', 'Telecom', 'UR', '1996-08-02', '2008-08-01'],
   ['ssc-steno', 'Grade C', 'UR', '1996-08-02', '2008-08-01'], ['ssc-steno', 'Grade D', 'UR', '1999-08-02', '2008-08-01'], ['ssc-mts', 'most offices', 'UR', '2000-08-02', '2007-08-01'], ['ssc-mts', 'Havaldar', 'UR', '1998-08-02', '2007-08-01'],
   ['rrb-je', 'Civil', 'UR', '1994-01-02', '2009-01-01'], ['rrb-je', 'Civil', 'OBC', '1991-01-02'], ['rrb-je', 'Civil', 'SC', '1989-01-02'], ['rrb-sm', 'Station', 'OBC', '1991-01-02'], ['rrb-sm', 'Station', 'ST', '1989-01-02'],
@@ -58,6 +59,15 @@ test('age relaxation: disability, military service, widows, serving staff', () =
   assert.equal(age(po, { dob: '1991-07-02', exServiceman: true, serviceYears: 6 })?.mark, 'yes');
   assert.equal(age(po, { dob: '1991-07-02', exServiceman: true, serviceYears: 3 })?.mark, 'no');
   assert.equal(age(po, { dob: '1991-07-02', exServiceman: true })?.field, 'service');
+  // National Seeds Corporation takes the years served off the age, but not for its quality control posts.
+  const seeds = { exServiceman: true, serviceYears: 17 };
+  assert.equal(age(post('nsc-2026', 'Agriculture or'), { ...seeds, dob: '1980-01-09' })?.mark, 'yes');
+  assert.equal(age(post('nsc-2026', 'Agriculture or'), { ...seeds, dob: '1980-01-08' })?.mark, 'no');
+  assert.equal(age(post('nsc-2026', 'Quality'), { ...seeds, dob: '1995-01-09' })?.mark, 'yes');
+  assert.equal(age(post('nsc-2026', 'Quality'), { ...seeds, dob: '1995-01-08' })?.mark, 'no');
+  // Port staff can apply up to 55. The form cannot say which public company a person works for, so this is a question.
+  assert.equal(age(post('dpa-2026', '(Civil)'), { dob: '1980-01-01' })?.mark, 'no');
+  assert.equal(age(post('dpa-2026', '(Civil)'), { dob: '1980-01-01', employer: 'psu' })?.mark, 'ask');
   // Clerks and railways take the service off the age and add three years.
   const clerk = post('ibps-clerk', 'Customer');
   assert.equal(age(clerk, { dob: '1980-08-02', exServiceman: true, serviceYears: 15 })?.mark, 'yes');

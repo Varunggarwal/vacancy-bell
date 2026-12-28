@@ -198,8 +198,8 @@ function checkAge(age: Age, p: Profile, shift: number, book: Pick<Book, 'relax'>
   if (relax.widow && p.gender === 'female' && p.marital === 'widowed' && relax.widow[idx] > base) ways.push({ limit: relax.widow[idx], why: 'the limit for widowed, divorced and separated women' });
   const g = relax.govt;
   if (g && p.employer && g.who.includes(p.employer)) {
-    if (p.employerYears === undefined) ask ??= { mark: 'ask', label, text: 'Add your years in government service to check this.', field: 'employer' };
-    else if (p.employerYears >= g.years) ways.push({ limit: g.upto ? Math.max(g.upto[idx], base) : base + (g.add ?? 0) + catYears, why: 'the limit for serving government employees', maybe: g.maybe });
+    if (p.employerYears === undefined && g.years) ask ??= { mark: 'ask', label, text: 'Add your years in government service to check this.', field: 'employer' };
+    else if ((p.employerYears ?? 0) >= g.years) ways.push({ limit: g.upto ? Math.max(g.upto[idx], base) : base + (g.add ?? 0) + catYears, why: 'the limit for serving government employees', maybe: g.maybe });
   }
 
   const fits = (w: (typeof ways)[number]) => {

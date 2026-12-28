@@ -51,10 +51,28 @@ def nodes():
         shell('uiautomator dump /sdcard/ui.xml')
         x = adb('exec-out', 'cat', '/sdcard/ui.xml')
         try:
-            return list(ET.fromstring(x[x.index('<?xml'):x.rindex('>') + 1]).iter('node'))
+            seen = list(ET.fromstring(x[x.index('<?xml'):x.rindex('>') + 1]).iter('node'))
         except (ValueError, ET.ParseError):
             time.sleep(1)
+            continue
+        if not cleared(seen):
+            return seen
     return []
+
+
+def cleared(seen):
+    """A slow emulator can stall its own home screen and cover the app with a message about it. This puts it away."""
+    about = next((n.get('text') for n in seen if re.search(r"(isn.t responding|keeps stopping)$", n.get('text') or '')), None)
+    if not about or 'Vacancy Bell' in about:
+        return False
+    button = next((n for n in seen if n.get('text') in ('Wait', 'Close app')), None)
+    if button is None:
+        return False
+    x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', button.get('bounds')))
+    say(f'      (the test phone said {about!r}, which is not about this app; put away)')
+    shell(f'input tap {(x1 + x2) // 2} {(y1 + y2) // 2}')
+    time.sleep(2)
+    return True
 
 
 def find(pattern):
@@ -192,8 +210,7 @@ def launch():
 adb('root')
 time.sleep(3)
 adb('wait-for-device')
-# A slow emulator can stall its own home screen and cover the app with a message about it. A stall of this app is
-# still caught, in the log at the end.
+# A stall of this app is still caught, in the log at the end.
 shell('settings put global hide_error_dialogs 1')
 shell('settings put global auto_time_zone 0')
 shell('cmd alarm set-timezone Asia/Kolkata')

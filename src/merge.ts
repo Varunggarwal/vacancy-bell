@@ -36,13 +36,16 @@ export function hasWord(title: string, words: string[]): boolean {
   });
 }
 
-export function wanted(a: Alert, state: State, now = new Date()): boolean {
+/** `out` is true when the person's details rule the job out. It counts only if they asked for alerts that fit them. */
+export function wanted(a: Alert, state: State, out = false, now = new Date()): boolean {
   const s: Settings = state.settings;
   if (a.job.lastDate && daysUntil(a.job.lastDate, now) < 0) return false;
   if (state.saved[a.job.id]) return true;
   if (!s.kinds.includes(a.job.kind)) return false;
-  if (hasWord(a.job.title, s.skip)) return false;
-  return !s.only.length || hasWord(a.job.title, s.only);
+  const title = `${a.job.title} ${a.job.alias ?? ''}`;
+  if (hasWord(title, s.skip)) return false;
+  if (s.fit && out) return false;
+  return !s.only.length || hasWord(title, s.only);
 }
 
 export type View = 'open' | 'all';
@@ -57,7 +60,7 @@ export function visible(state: State, opt: { view: View; sector?: string; query:
     if (off.has(j.sourceId)) return false;
     if (opt.sector && sectorOf(j.sourceId) !== opt.sector) return false;
     if (opt.view === 'open' && (j.kind !== 'vacancy' || !stillOpen(j, now))) return false;
-    const hay = `${j.title} ${j.ref ?? ''} ${sectorOf(j.sourceId) ?? ''} ${j.sourceId}`.toLowerCase();
+    const hay = `${j.title} ${j.alias ?? ''} ${j.ref ?? ''} ${sectorOf(j.sourceId) ?? ''} ${j.sourceId}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
   // A notice with no posting date goes by its last date, or by when the app first saw it if it is new.

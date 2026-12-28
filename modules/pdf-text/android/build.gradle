@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.varunaggarwal.pdftext'
+version = '1.0.0'
+
+android {
+  namespace "com.varunaggarwal.pdftext"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+dependencies {
+  // Apache PDFBox for Android (Apache License 2.0).
+  implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
+}

@@ -2,6 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayParts, daysUntil, deadlineText, longDay } from '../dates.ts';
+import type { Verdict } from '../fit.ts';
 import type { Kind } from '../sources.ts';
 import { sourceById } from '../sources.ts';
 import type { Job } from '../store.ts';
@@ -14,26 +15,38 @@ export const KIND_LABEL: Record<Kind, string> = { vacancy: 'Vacancy', update: 'U
 
 export const isUrgent = (day?: string) => !!day && daysUntil(day) >= 0 && daysUntil(day) <= 3;
 
-/** The last date, printed like an office date stamp. Red when three days or fewer are left. */
-export function Stamp({ day, big }: { day?: string; big?: boolean }) {
-  const over = !!day && daysUntil(day) < 0;
-  const color = !day || over ? C.soft : isUrgent(day) ? C.red : C.stamp;
+/**
+ * The last date, printed like an office date stamp. Red when three days or fewer are left. For something that has not
+ * opened yet it shows the opening day, or only the month when that is an estimate.
+ */
+export function Stamp({ day, opens, about, big }: { day?: string; opens?: boolean; about?: string; big?: boolean }) {
+  const over = !!day && !opens && daysUntil(day) < 0;
+  const color = !day || over ? C.soft : opens ? C.ink : isUrgent(day) ? C.red : C.stamp;
   const p = day ? dayParts(day) : undefined;
+  const month = about ? dayParts(about) : undefined;
+  const label = p ? `${opens ? 'Opens' : 'Last date'} ${longDay(day as string)}` : month ? `Expected about ${month.mon} ${month.y}` : opens ? 'Date awaited' : 'Last date not stated';
   return (
-    <View style={[s.stamp, big && s.stampBig, { borderColor: color }, !day && s.stampEmpty]} accessible accessibilityLabel={day ? `Last date ${longDay(day)}` : 'Last date not stated'}>
+    <View style={[s.stamp, big && s.stampBig, { borderColor: color }, !day && s.stampEmpty]} accessible accessibilityLabel={label}>
       {p ? (
         <>
-          <Text style={[s.day, big && s.dayBig, { color }]}>{p.d}</Text>
+          {opens ? <Text style={[s.opens, { color }]}>Opens</Text> : null}
+          <Text style={[s.day, opens && s.dayOpens, big && s.dayBig, { color }]}>{p.d}</Text>
           <Text style={[s.mon, big && s.monBig, { color }]}>{big ? `${p.mon} ${p.y}` : p.mon}</Text>
         </>
+      ) : month ? (
+        <>
+          <Text style={[s.opens, { color }]}>About</Text>
+          <Text style={[s.mon, { color, fontSize: big ? 24 : 16, lineHeight: big ? 30 : 20 }]}>{month.mon}</Text>
+          <Text style={[s.opens, { color }]}>{month.y}</Text>
+        </>
       ) : (
-        <Text style={s.none}>See notice</Text>
+        <Text style={s.none}>{opens ? 'Date awaited' : 'See notice'}</Text>
       )}
     </View>
   );
 }
 
-export function JobRow({ job, day, saved, isNew, onPress }: { job: Job; day?: string; saved?: boolean; isNew?: boolean; onPress: () => void }) {
+export function JobRow({ job, day, saved, isNew, fit, onPress }: { job: Job; day?: string; saved?: boolean; isNew?: boolean; fit?: Verdict; onPress: () => void }) {
   const last = day ?? job.lastDate;
   const facts = job.kind !== 'vacancy' ? [KIND_LABEL[job.kind], job.ref].filter(Boolean).join(', ') : last ? deadlineText(last) : job.posted ? `Posted ${longDay(job.posted)}` : job.opens ? `Opened ${longDay(job.opens)}` : 'Last date is in the notice';
   return (
@@ -45,7 +58,10 @@ export function JobRow({ job, day, saved, isNew, onPress }: { job: Job; day?: st
           {isNew ? <Text style={{ color: C.stamp }}>   New</Text> : null}
         </Text>
         <Text style={T.job} numberOfLines={3}>{job.title}</Text>
-        <Text style={[T.small, isUrgent(last) && job.kind === 'vacancy' && { color: C.red, fontFamily: F.semi }]}>{facts}</Text>
+        <Text style={[T.small, isUrgent(last) && job.kind === 'vacancy' && { color: C.red, fontFamily: F.semi }]}>
+          {facts}
+          {fit === 'yes' ? <Text style={{ color: C.stamp, fontFamily: F.semi }}>   You can apply</Text> : fit === 'check' ? <Text style={{ color: C.ink, fontFamily: F.semi }}>   May suit you</Text> : null}
+        </Text>
       </View>
       {saved ? <Icon name="bookmark" size={18} color={C.stamp} /> : null}
     </Pressable>
@@ -93,7 +109,9 @@ const s = StyleSheet.create({
   stamp: { width: 58, height: 58, borderWidth: 2, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   stampBig: { width: 116, height: 104, borderWidth: 3, borderRadius: 10, transform: [{ rotate: '-4deg' }] },
   stampEmpty: { borderStyle: 'dashed', borderWidth: 1 },
+  opens: { fontFamily: F.body, fontSize: 11.5, lineHeight: 14, includeFontPadding: false },
   day: { fontFamily: F.bold, fontSize: 25, lineHeight: 29, includeFontPadding: false },
+  dayOpens: { fontSize: 20, lineHeight: 22 },
   dayBig: { fontSize: 50, lineHeight: 56 },
   mon: { fontFamily: F.semi, fontSize: 14, lineHeight: 17, includeFontPadding: false },
   monBig: { fontSize: 18, lineHeight: 24 },

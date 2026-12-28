@@ -9,6 +9,8 @@ export interface Found {
   key: string;
   title: string;
   url: string;
+  /** The notice itself, when `url` is a form or a page about it. */
+  pdf?: string;
   kind: Kind;
   ref?: string;
   posted?: string;
@@ -99,7 +101,8 @@ export const SOURCES: Source[] = [
       if (!Array.isArray(data)) throw new Error('The site sent a page the app could not read');
       return unique(data.map((n: any) => {
         const title = text(decode(String(n.headline ?? '')));
-        const url = typeof n.redirectUrl === 'string' && /^https:/.test(n.redirectUrl) ? n.redirectUrl : 'https://ssc.gov.in/home/notice-board';
+        const file = String(n.attachments?.[0]?.path ?? '').replace(/\\/g, '/').match(/uploads\/.+\.pdf$/i)?.[0];
+        const url = typeof n.redirectUrl === 'string' && /^https:/.test(n.redirectUrl) ? n.redirectUrl : file ? encodeURI(`https://ssc.gov.in/api/attachment/${file}`) : 'https://ssc.gov.in/home/notice-board';
         const opening = /^(notice of|notice for|notice\s*[-:–])|[-:–]\s*notice\.?$/i.test(title) && !/addend|corrigend/i.test(title);
         return { key: String(n.id), title, url, kind: opening ? 'vacancy' as const : kindOf(title), posted: findDate(String(n.createdAt ?? '')) };
       }));
@@ -154,12 +157,14 @@ export const SOURCES: Source[] = [
         const title = t.slice(0, no.index).replace(/\s*\(\s*Apply Online[^)]*\)?\s*$/i, '').replace(/\(NEW\)/gi, '').trim();
         const last = t.match(/LAST DATE[^:]{0,30}:?\s*([0-9]{1,2}[-./][0-9]{1,2}[-./][0-9]{2,4})/i);
         const range = findDates(t.match(/\(\s*Apply Online[^)]*\)|APPLY ONLINE\s*\([^)]*\)/i)?.[0] ?? '');
-        const apply = links(card).find((a) => /apply/i.test(a.label));
+        const all = links(card);
+        const apply = all.find((a) => /apply/i.test(a.label));
+        const advert = all.find((a) => /\.pdf(\/|\?|$)/i.test(a.href) && /english/i.test(a.label)) ?? all.find((a) => /\.pdf(\/|\?|$)/i.test(a.href) && /advert/i.test(a.label));
         const page = 'https://sbi.bank.in/web/careers/current-openings';
         const lastDate = (last && findDate(last[1])) || (range.length > 1 ? range[range.length - 1] : undefined);
         // Years of finished recruitments stay on this page. Only the ones still taking applications state a last date.
         const kind = openingKind(title) === 'vacancy' && !lastDate ? 'update' as const : openingKind(title);
-        return [{ key: no[1].toLowerCase(), title, url: apply ? absolute(apply.href, page) : page, ref: no[1], kind, opens: range.length > 1 ? range[0] : undefined, lastDate }];
+        return [{ key: no[1].toLowerCase(), title, url: apply ? absolute(apply.href, page) : page, pdf: advert && absolute(advert.href, page), ref: no[1], kind, opens: range.length > 1 ? range[0] : undefined, lastDate }];
       })),
   },
   {

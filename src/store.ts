@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Profile } from './profile.ts';
 import type { Found, Kind } from './sources.ts';
+import type { Read } from './suggest.ts';
 
 export interface Job extends Found {
   id: string;
@@ -8,6 +10,8 @@ export interface Job extends Found {
   lastSeen: string;
   /** Appeared after the first read of its site. */
   fresh?: boolean;
+  /** The site's own title, when a clearer one is shown. Only set for display. */
+  alias?: string;
 }
 
 export interface Saved {
@@ -25,6 +29,8 @@ export interface Settings {
   kinds: Kind[];
   only: string[];
   skip: string[];
+  /** Alert only for vacancies that may suit the person's details. */
+  fit?: boolean;
 }
 
 export interface State {
@@ -32,6 +38,10 @@ export interface State {
   saved: Record<string, Saved>;
   sources: Record<string, SourceState>;
   settings: Settings;
+  /** The person's own details. They stay in this phone's storage. */
+  profile?: Profile;
+  /** What the app found inside notices it opened itself, by job. */
+  reads?: Record<string, Read>;
   checkedAt?: string;
   /** When Android last ran the check by itself, with the app closed. */
   autoAt?: string;

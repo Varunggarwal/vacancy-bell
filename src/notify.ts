@@ -1,9 +1,12 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { daysUntil, fromDay, longDay } from './dates.ts';
+import type { Verdict } from './fit.ts';
 import type { Alert } from './merge.ts';
+import { getBook } from './rules';
 import { sourceById } from './sources.ts';
 import type { State } from './store.ts';
+import { factsOf } from './suggest.ts';
 
 const native = Platform.OS !== 'web';
 
@@ -41,15 +44,19 @@ const org = (sourceId: string) => sourceById(sourceId)?.org ?? '';
 /** Separate alerts per site and check; any more are counted in one line. */
 const EACH = 3;
 
-export async function notifyAlerts(from: string, alerts: Alert[]) {
+export async function notifyAlerts(from: string, alerts: (Alert & { fit?: Verdict })[]) {
   if (!native || !alerts.length) return;
   await channels();
   // The identifier makes a repeat replace the earlier alert instead of stacking up.
   const show = (title: string, body: string, id?: string) =>
     Notifications.scheduleNotificationAsync({ identifier: `new:${id ?? from}`, content: { title, body, data: id ? { id } : {} }, trigger: { channelId: 'jobs' } });
-  for (const { job, reason } of alerts.slice(0, EACH)) {
+  // The ones that fit go first, because only the first few get an alert of their own.
+  const rank = { yes: 0, check: 1, no: 3 };
+  const sorted = alerts.map((a, i) => ({ a, i })).sort((x, y) => (x.a.fit ? rank[x.a.fit] : 2) - (y.a.fit ? rank[y.a.fit] : 2) || x.i - y.i).map((x) => x.a);
+  for (const { job, reason, fit } of sorted.slice(0, EACH)) {
     const last = job.lastDate ? `Last date ${longDay(job.lastDate)}. ` : '';
-    await show(reason === 'date' ? `${from}: last date extended` : `${from}: new notice`, last + job.title, job.id);
+    const what = reason === 'date' ? 'last date extended' : fit === 'yes' ? 'you can apply for this' : fit === 'check' ? 'this may suit you' : 'new notice';
+    await show(`${from}: ${what}`, last + job.title, job.id);
   }
   const rest = alerts.length - EACH;
   if (rest > 0) await show(`${from}: ${rest} more new notices`, 'Open Vacancy Bell to see them.');
@@ -62,7 +69,7 @@ export async function planReminders(state: State) {
   if (!state.settings.alerts) return;
   await channels();
   for (const s of Object.values(state.saved)) {
-    const day = s.job.lastDate ?? s.myDate;
+    const day = s.job.lastDate ?? s.myDate ?? factsOf(s.job, state, getBook()).last;
     if (!day || s.applied || daysUntil(day) < 0) continue;
     for (const before of [3, 1, 0]) {
       const date = fromDay(day, 9);

@@ -2,7 +2,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import { update } from './store.ts';
-import { sync } from './sync';
+import { readNotices, sync } from './sync';
 
 const TASK = 'check-for-jobs';
 export const EVERY_HOURS = 3;
@@ -13,6 +13,7 @@ if (Platform.OS !== 'web') {
     try {
       console.log('Vacancy Bell: background check started');
       const s = await sync();
+      await readNotices(4);
       await update((x) => ({ ...x, autoAt: new Date().toISOString() }));
       console.log(`Vacancy Bell: background check finished, ${Object.values(s.sources).filter((x) => !x.error).length} sites read`);
       return BackgroundTask.BackgroundTaskResult.Success;

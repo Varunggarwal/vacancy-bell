@@ -29,10 +29,10 @@ test('an extended last date alerts and updates the saved copy', () => {
 test('keywords, skipped words, kinds and closed jobs', () => {
   const job = (title: string, lastDate?: string) => merge({ ...base, sources: { sbi: { baselined: true } } }, sbi, [f(title, title, lastDate)], now).alerts[0];
   const with_ = (s: Partial<State['settings']>): State => ({ ...base, settings: { ...base.settings, ...s } });
-  assert.equal(wanted(job('Junior Clerk'), with_({ only: ['clerk'] }), now), true);
-  assert.equal(wanted(job('Medical Consultant'), with_({ skip: ['medical'] }), now), false);
-  assert.equal(wanted(job('Officer'), with_({ kinds: ['result'] }), now), false);
-  assert.equal(wanted(job('Officer', '2026-12-01'), base, now), false);
+  assert.equal(wanted(job('Junior Clerk'), with_({ only: ['clerk'] }), false, now), true);
+  assert.equal(wanted(job('Medical Consultant'), with_({ skip: ['medical'] }), false, now), false);
+  assert.equal(wanted(job('Officer'), with_({ kinds: ['result'] }), false, now), false);
+  assert.equal(wanted(job('Officer', '2026-12-01'), base, false, now), false);
   assert.equal(hasWord('Subject expert', ['je']), false);
   assert.equal(hasWord('RRB JE recruitment', ['je']), true);
   assert.equal(hasWord('भर्ती सूचना', ['भर्ती']), true);

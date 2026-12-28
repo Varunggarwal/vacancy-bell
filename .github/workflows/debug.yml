@@ -12,4 +12,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1; node scripts/gather.ts
+      - run: curl -fsSL -o pdfbox.jar https://repo1.maven.org/maven2/org/apache/pdfbox/pdfbox-app/2.0.27/pdfbox-app-2.0.27.jar && ls -l pdfbox.jar && java -version
+      - run: node scripts/gather.ts

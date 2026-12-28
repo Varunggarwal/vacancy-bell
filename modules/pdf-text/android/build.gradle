@@ -17,5 +17,5 @@ android {
 
 dependencies {
   // Apache PDFBox for Android (Apache License 2.0).
-  implementation 'com.tom-roth:pdfbox-android:2.0.27.0'
+  implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
 }

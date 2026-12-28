@@ -1,10 +1,10 @@
 package com.varunaggarwal.pdftext
 
 import android.content.Context
-import com.tom_roth.pdfbox.android.PDFBoxResourceLoader
-import com.tom_roth.pdfbox.io.MemoryUsageSetting
-import com.tom_roth.pdfbox.pdmodel.PDDocument
-import com.tom_roth.pdfbox.text.PDFTextStripper
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.text.PDFTextStripper
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine

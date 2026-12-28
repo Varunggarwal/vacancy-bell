@@ -67,6 +67,25 @@ test('age relaxation: disability, military service, widows, serving staff', () =
   assert.equal(age(ntpc, { dob: '1987-01-02', employer: 'central', employerYears: 4 })?.mark, 'no');
 });
 
+test('each notice gives its own age relaxation', () => {
+  // ISRO names only central government staff, ex-servicemen and persons with disability. Nobody else gets more years.
+  const isro = post('isro-sc', 'Electronics');
+  for (const category of ['UR', 'OBC', 'SC', 'ST'] as const) {
+    assert.equal(age(isro, { category, dob: '1998-09-17' })?.mark, 'yes', category);
+    assert.equal(age(isro, { category, dob: '1998-09-16' })?.mark, 'no', category);
+  }
+  assert.equal(age(isro, { dob: '1995-01-01', employer: 'central', employerYears: 4 })?.mark, 'ask');
+  assert.equal(age(isro, { dob: '1989-01-01', pwbd: true })?.mark, 'yes');
+  const barc = post('barc-oces-2027', 'engineering');
+  for (const [category, from] of [['UR', '2001-08-02'], ['OBC', '1998-08-02'], ['SC', '1996-08-02']] as const) {
+    assert.equal(age(barc, { category, dob: from })?.mark, 'yes', category);
+    assert.equal(age(barc, { category, dob: day(from, -1) })?.mark, 'no', category);
+  }
+  // RCF: five years for ex-servicemen for the operator post, but service and three years for the other posts.
+  assert.equal(age(post('rcf-operator-2026', 'Operator'), { dob: '1985-01-01', exServiceman: true, serviceYears: 15 })?.mark, 'no');
+  assert.equal(age(post('rcf-various-2026', 'Crane'), { dob: '1985-01-01', exServiceman: true, serviceYears: 15 })?.mark, 'yes');
+});
+
 test('category years count only where seats are reserved', () => {
   const jso = post('upsc-advt-16-2026', 'Psychology');
   assert.equal(age(jso, { dob: '1995-06-01', category: 'OBC' })?.mark, 'no');
@@ -112,6 +131,21 @@ test('education: level, subject and marks', () => {
   assert.equal(edu(ntpc, { pct12: 45, education: [] })?.mark, 'no');
   assert.equal(edu(ntpc, { pct12: 45, education: [], category: 'ST' })?.mark, 'yes');
   assert.equal(edu(ntpc, { pct12: 45 })?.mark, 'yes');
+});
+
+test('education: ex-servicemen who passed Class 10 can apply for clerical posts', () => {
+  const clerk = post('ibps-clerk', 'Customer');
+  const edu = (x: Partial<Profile>) => checkPost(clerk, person({ class12: 'no', education: [], ...x }), { today, book }).checks.find((c) => c.label === 'Education');
+  assert.equal(edu({ exServiceman: true, serviceYears: 16 })?.mark, 'ask');
+  assert.equal(edu({ exServiceman: true, serviceYears: 9 })?.mark, 'no');
+  assert.equal(edu({ exServiceman: true })?.field, 'service');
+  assert.deepEqual([edu({})?.mark, edu({})?.text], ['no', 'This needs a degree in any subject.']);
+});
+
+test('education: other marks for an M.Tech than for an M.Sc', () => {
+  const maps = post('isro-nesac-2026', 'maps and GIS');
+  const edu = (course: string, pct: number) => checkPost(maps, person({ education: [{ id: '1', level: 'pg', course, subjects: ['remote'], pct, done: true }] }), { today, book }).checks.find((c) => c.label === 'Education')?.mark;
+  assert.deepEqual([edu('msc', 65), edu('msc', 62), edu('mtech', 62), edu('mtech', 59)], ['yes', 'no', 'yes', 'no']);
 });
 
 test('education: Class 12 subjects and marks', () => {
@@ -174,6 +208,13 @@ test('physical, gender, marital and other conditions', () => {
   assert.equal(v(post('ippb-2026', 'Junior'), {}).verdict, 'no');
   assert.equal(v(post('ippb-2026', 'Junior'), { employer: 'state' }).verdict, 'check');
   assert.equal(v(post('upsc-ldce', 'CBI'), {}).verdict, 'no');
+});
+
+test('persons with disability are told to check the types a post is open to', () => {
+  const said = (id: string, name: string, x: Partial<Profile>) => checkPost(post(id, name), person(x), { today, book }).checks.filter((c) => c.label === 'Disability').map((c) => c.mark);
+  assert.deepEqual(said('ibps-po', 'Probationary', { pwbd: true }), ['note']);
+  assert.deepEqual(said('rrb-alp', 'Loco', { pwbd: true }), ['no']);
+  assert.deepEqual(said('ibps-po', 'Probationary', {}), []);
 });
 
 test('experience', () => {

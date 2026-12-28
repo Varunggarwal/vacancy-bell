@@ -93,9 +93,9 @@ export function isOpen(job: Job, facts: Facts, now = new Date()): boolean {
 export function fitOf(facts: Facts, profile: Profile | undefined, book: Book, today = toDay(new Date())): Fit | undefined {
   if (!isReady(profile)) return undefined;
   const { rule, shift, read } = facts;
-  if (rule) return { ...checkPosts(rule.posts, profile, { shift, today, book }), basis: shift ? 'earlier' : 'rules', rule, shift, read };
+  if (rule) return { ...checkPosts(rule.posts, profile, { shift, today, last: facts.last, book }), basis: shift ? 'earlier' : 'rules', rule, shift, read };
   if (!read?.posts?.length) return undefined;
-  const r = checkPosts(read.posts, profile, { today, book });
+  const r = checkPosts(read.posts, profile, { today, last: facts.last, book });
   // The app may have misread something, so its own reading never says a flat yes.
   return { posts: r.posts, verdict: r.verdict === 'yes' ? 'check' : r.verdict, basis: read.loose ? 'loose' : 'read', shift: 0, read };
 }
@@ -151,7 +151,7 @@ export function suggest(state: State, book: Book, now = new Date()): Suggestions
     if (seen.has(rule.id) || rule.src.every((x) => off.has(x))) continue;
     const c = cycleOf(rule, today);
     if (c.state === 'over') continue;
-    const fit: Fit = { ...checkPosts(rule.posts, profile, { shift: c.shift, today, book }), basis: c.shift ? 'earlier' : 'rules', rule, shift: c.shift };
+    const fit: Fit = { ...checkPosts(rule.posts, profile, { shift: c.shift, today, last: c.last, book }), basis: c.shift ? 'earlier' : 'rules', rule, shift: c.shift };
     all.push({ id: `rule:${rule.id}`, rule, title: rule.name, org: rule.org, state: c.state, opens: c.opens, last: c.last, sure: c.sure, fit });
   }
   for (const s of all) {

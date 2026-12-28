@@ -90,3 +90,16 @@ jobs:
         if: always()
         with: { name: 'phone-test-${{ matrix.apk }}', path: phone-test }
 
+
+      - name: Show some screenshots
+        if: always()
+        run: |
+          pip install --break-system-packages -q pillow
+          python3 - <<'PY2'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob('phone-test/*.png')):
+              im = Image.open(f).convert('RGB'); im.thumbnail((400, 900))
+              b = io.BytesIO(); im.save(b, 'JPEG', quality=55)
+              print('IMG ' + f.split('/')[-1] + ' ' + base64.b64encode(b.getvalue()).decode())
+          PY2

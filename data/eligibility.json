@@ -58,7 +58,8 @@
   {"name": "Engineering Services (Civil, Mechanical, Electrical, Electronics and Telecom)", "age": {"min": 21, "max": 30, "on": "2027-01-01", "relax": "ese"},
    "edu": {"any": [
      {"level": "degree", "course": ["btech"], "say": "a degree in engineering"},
-     {"level": "pg", "course": ["msc"], "in": ["electronics", "physics"], "soft": "It counts for only two services, and only with wireless communication, electronics or radio physics as a special subject.", "say": "an M.Sc in electronics or radio physics, for two of the services"}], "final": true}}
+     {"level": "pg", "course": ["msc"], "in": ["electronics", "physics"], "soft": "It counts for only two services, and only with wireless communication, electronics or radio physics as a special subject.", "say": "an M.Sc in electronics or radio physics, for two of the services"}], "final": true},
+   "needs": [{"is": "note", "label": "Papers", "text": "Any engineering branch can apply, but the papers are only in civil, mechanical, electrical, or electronics and telecom engineering."}]}
  ]},
 {"id": "upsc-geo", "src": ["upsc-exam"], "org": "UPSC", "name": "Combined Geo-Scientist Examination", "type": "exam", "year": 2027, "read": "notice",
  "link": "https://www.upsc.gov.in/uploads/2026/08/Notif-CGSPE-2027-Engl-020926.pdf", "opens": "2026-09-02", "last": "2026-09-22",

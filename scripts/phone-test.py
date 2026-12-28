@@ -243,13 +243,15 @@ if reached:
     time.sleep(2)
     check(bool(wait('^(Vacancy|Type)$', 10)), 'A job opens')
     shot('05-job')
-    tap('^Save$')
-    scroll()
+    pick('^Save$')
+    check(bool(wait('^Remove from saved$', 10)), 'The job can be saved')
     shot('06-job-saved')
     shell('input keyevent KEYCODE_BACK')
     time.sleep(1)
     check(bool(wait('Open to apply', 10)), 'Back returns to the list')
 tap('^Saved$')
+if reached:
+    check(bool(wait('days left|Closes tomorrow|Last day today|Posted |Opened |Last date is in the notice', 10)), 'The saved job is on the Saved screen')
 shot('07-saved')
 tap('^Alerts$')
 time.sleep(1)
@@ -263,7 +265,7 @@ if tap('^Send a test alert$'):
     time.sleep(2)
     tap('^Clear all$', 8) or shell('cmd statusbar collapse')
     time.sleep(2)
-if tap('^officer, scientist$'):
+if pick('^officer, scientist$'):
     time.sleep(2)
     shot('10-keyboard')
     keys = keyboard_top()
@@ -277,6 +279,7 @@ for i in range(3):
 
 # The details of a made-up person: 25 years old, OBC, B.Tech in civil engineering.
 tap('^For you$')
+time.sleep(1)
 tap('^Fill in my details$')
 check(bool(wait('^Your details$', 10)), 'The details form opens')
 fill('^Day$', '10')
@@ -329,6 +332,10 @@ if pick('^Civil Services Examination'):
     shell('input keyevent KEYCODE_BACK')
     time.sleep(1.5)
 check(bool(find('^For you$')), 'Back returns to the suggestions')
+tap('^Alerts$')
+if seek('^Only vacancies that may suit me$'):
+    shot('19-alert-choice')
+tap('^For you$')
 
 DB = f'/data/data/{PKG}/databases/RKStorage'
 STORE = "select key, value from catalystLocalStorage where key = 'vacancy-bell/v1'"

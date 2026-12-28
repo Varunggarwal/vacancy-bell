@@ -176,6 +176,14 @@ test('education: final-year students and cut-off dates', () => {
   assert.equal(edu(post('nabard-a', 'Computer'), { education: [course('degree', 'btech', ['cse'], { pct: 70, done: false, on: '2027-06' })] })?.mark, 'no');
 });
 
+test('education: without a date in the notice, the result must be out by the last date to apply', () => {
+  const isro = post('isro-sc', 'Computer');
+  const edu = (on: string, last?: string) => checkPost(isro, person({ education: [{ id: '1', level: 'degree', course: 'btech', subjects: ['cse'], pct: 80, done: false, on }] }), { today, shift: 1, last, book }).checks.find((c) => c.label === 'Education');
+  assert.deepEqual([edu('2027-05', '2027-09-16')?.mark, edu('2027-05', '2027-09-16')?.text], ['yes', 'B.E. or B.Tech (Computer Science): your result must be out by 16 Sep 2027.']);
+  assert.equal(edu('2027-11', '2027-09-16')?.mark, 'no');
+  assert.equal(edu('2027-05')?.mark, 'no');
+});
+
 test('a master’s degree implies a bachelor’s degree, but not its marks or subject', () => {
   const ma = [course('pg', 'ma', ['economics'], { pct: 58 })];
   assert.equal(edu(post('ibps-po', 'Probationary'), { education: ma })?.mark, 'yes');

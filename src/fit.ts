@@ -462,13 +462,17 @@ function checkNeed(n: Need, p: Profile, ctx: { shift: number; today: string }): 
   }
 }
 
+/** shift: how many years to move the rule's dates by. last: the last date to apply, when it is known. */
+export interface Context { shift?: number; today?: string; last?: string; book: Pick<Book, 'relax'> }
+
 /** Compares one post with a person's details. */
-export function checkPost(post: Post, p: Profile, ctx: { shift?: number; today?: string; book: Pick<Book, 'relax'> }): PostResult {
+export function checkPost(post: Post, p: Profile, ctx: Context): PostResult {
   const shift = ctx.shift ?? 0;
   const today = ctx.today ?? toDay(new Date());
   const checks: Check[] = [];
   if (post.age) checks.push(checkAge(post.age, p, shift, ctx.book));
-  if (post.edu) checks.push(checkEdu(post.edu, p, shift, today));
+  // When the notice sets no date for the qualification, it must be complete by the last date to apply.
+  if (post.edu) checks.push(checkEdu(post.edu.by || post.edu.final || !ctx.last ? post.edu : { ...post.edu, by: addYears(ctx.last, -shift) }, p, shift, today));
   for (const n of post.needs ?? []) {
     const c = checkNeed(n, p, { shift, today });
     if (c) checks.push(c);
@@ -482,7 +486,7 @@ export function checkPost(post: Post, p: Profile, ctx: { shift?: number; today?:
 const RANK: Record<Verdict, number> = { yes: 2, check: 1, no: 0 };
 
 /** All posts of a recruitment, best first, and the best verdict among them. */
-export function checkPosts(posts: Post[], p: Profile, ctx: { shift?: number; today?: string; book: Pick<Book, 'relax'> }): { verdict: Verdict; posts: PostResult[] } {
+export function checkPosts(posts: Post[], p: Profile, ctx: Context): { verdict: Verdict; posts: PostResult[] } {
   const results = posts.map((x) => checkPost(x, p, ctx));
   const order = results.map((r, i) => ({ r, i })).sort((a, b) => RANK[b.r.verdict] - RANK[a.r.verdict] || a.i - b.i).map((x) => x.r);
   return { verdict: order[0]?.verdict ?? 'check', posts: order };
@@ -491,7 +495,9 @@ export function checkPosts(posts: Post[], p: Profile, ctx: { shift?: number; tod
 /** One line on why nothing fits, taken from the post that came closest. */
 export function whyNot(posts: PostResult[]): string {
   const fails = (r: PostResult) => r.checks.filter((c) => c.mark === 'no');
-  const near = [...posts].sort((a, b) => fails(a).length - fails(b).length)[0];
+  // "This needs a law degree" says less than a reason that names the person's own course.
+  const plain = (r: PostResult) => Number(/^This needs/.test(fails(r)[0]?.text ?? ''));
+  const near = [...posts].sort((a, b) => fails(a).length - fails(b).length || plain(a) - plain(b))[0];
   const c = near && fails(near)[0];
   return c ? c.text : '';
 }
